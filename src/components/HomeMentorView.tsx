@@ -25,6 +25,7 @@ import {
   type LabModuleId,
   type TrackNumber,
 } from '../lib/diagnosticQuiz';
+import { GULF_PROJECTS } from '../data/curriculum';
 import { t } from '../lib/i18n';
 import type { Language, NavSection, StudioState } from '../types';
 import { BidiText } from './BidiText';
@@ -378,7 +379,9 @@ export const HomeMentorView: React.FC<HomeMentorViewProps> = ({
             >
               <Award className="w-4 h-4 text-amber-400" aria-hidden="true" />
               <span>
-                {lang === 'ar' ? 'استوديو مشاريع الخليج (14 مشروعاً)' : 'Explore Gulf PBL Studio (14 Projects)'}
+                {lang === 'ar'
+                  ? `استوديو مشاريع الخليج (${GULF_PROJECTS.length} مشروعاً)`
+                  : `Explore Gulf PBL Studio (${GULF_PROJECTS.length} Projects)`}
               </span>
             </button>
             <button

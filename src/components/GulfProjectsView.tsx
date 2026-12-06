@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  Atom,
+  Award,
   Bookmark,
   Check,
   Code2,
@@ -9,11 +11,14 @@ import {
   Play,
   ShieldAlert,
   Sparkles,
+  Terminal,
+  Trophy,
   Usb,
   Wrench,
   X,
 } from 'lucide-react';
-import { GULF_PROJECTS } from '../data/curriculum';
+import { FLAGSHIP_PROJECT, GULF_PROJECTS } from '../data/curriculum';
+import { FLAGSHIP_IRRIGATION_META } from '../data/flagshipIrrigationModule';
 import { t, UI_STRINGS } from '../lib/i18n';
 import type {
   GulfProject,
@@ -22,6 +27,7 @@ import type {
   ProjectCategory,
 } from '../types';
 import { BidiText } from './BidiText';
+import { FlagshipIrrigationModuleView } from './FlagshipIrrigationModuleView';
 import { HardwareBridgePanel } from './HardwareBridgePanel';
 
 interface GulfProjectsViewProps {
@@ -44,10 +50,29 @@ const CATEGORIES: ProjectCategory[] = [
 const LEVEL_OPTIONS: Array<'all' | 1 | 2 | 3 | 4> = ['all', 1, 2, 3, 4];
 
 type BriefTab = 'overview' | 'code' | 'hardware' | 'rubric';
+type Scope = 'all' | 'signature';
+type LabModule = 'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi';
+
+const isEsp32Platform = (project: GulfProject) =>
+  project.platform.toLowerCase().includes('esp32');
+
+function labModuleFor(lessonId?: string): LabModule {
+  switch (lessonId) {
+    case 'L4-01':
+      return 'falaj';
+    case 'L4-02':
+      return 'solar';
+    case 'L4-03':
+      return 'hvac';
+    case 'L4-04':
+      return 'wadi';
+    default:
+      return 'lamp';
+  }
+}
 
 function buildProjectMentorContext(project: GulfProject): MentorContext {
-  const isEsp32 =
-    project.level >= 3 || project.platform.toLowerCase().includes('esp32');
+  const isEsp32 = isEsp32Platform(project);
   const wiringSummary = project.wiringTable
     .map((r) => `${r.componentPin} -> ${r.boardPin} (${r.railOrSignal})`)
     .join('; ');
@@ -104,14 +129,18 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
   const [briefTab, setBriefTab] = useState<BriefTab>('overview');
   const [copiedCode, setCopiedCode] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [scope, setScope] = useState<Scope>('all');
+  const [flagshipOpen, setFlagshipOpen] = useState(false);
+  const signatureCount = useMemo(() => GULF_PROJECTS.filter((p) => p.signature).length, []);
 
   const filteredProjects = useMemo(() => {
     return GULF_PROJECTS.filter((p) => {
+      const scopeOk = scope === 'all' || p.signature;
       const levelOk = selectedLevel === 'all' || p.level === selectedLevel;
       const catOk = selectedCategory === 'all' || p.category === selectedCategory;
-      return levelOk && catOk;
+      return scopeOk && levelOk && catOk;
     });
-  }, [selectedLevel, selectedCategory]);
+  }, [scope, selectedLevel, selectedCategory]);
 
   const handleOpenBrief = (project: GulfProject) => {
     setActiveProject(project);
@@ -142,7 +171,104 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
           </p>
         </div>
 
+        {/* Flagship Featured Banner */}
+        <section
+          aria-labelledby="flagship-banner-title"
+          className="relative overflow-hidden rounded-2xl border border-amber-300/70 dark:border-amber-800/60 bg-slate-950 text-white"
+        >
+          {FLAGSHIP_PROJECT.imageUrl && !failedImages[FLAGSHIP_PROJECT.id] && (
+            <img
+              src={FLAGSHIP_PROJECT.imageUrl}
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              onError={() => setFailedImages((prev) => ({ ...prev, [FLAGSHIP_PROJECT.id]: true }))}
+              className="absolute inset-0 w-full h-full object-cover opacity-35"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-teal-950/40 rtl:bg-gradient-to-l" aria-hidden="true" />
+          <div className="relative p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-5 gap-6 items-center">
+            <div className="lg:col-span-3 space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 text-slate-950 px-3 py-1 text-xs font-bold">
+                  <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
+                  {t(FLAGSHIP_IRRIGATION_META.award, lang)}
+                </span>
+                <span className="inline-flex items-center rounded-full border border-teal-400/60 text-teal-200 px-2.5 py-0.5 text-xs font-medium">
+                  {lang === 'ar' ? 'المشروع الرئيسي · الصفوف 10–12' : 'Flagship · Grades 10–12'}
+                </span>
+              </div>
+              <h2 id="flagship-banner-title" className="text-2xl sm:text-3xl font-bold leading-tight">
+                {t(FLAGSHIP_IRRIGATION_META.title, lang)}
+              </h2>
+              <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
+                <BidiText text={t(FLAGSHIP_IRRIGATION_META.tagline, lang)} lang={lang} />
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setFlagshipOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold"
+                >
+                  <Play className="w-4 h-4" aria-hidden="true" />
+                  {lang === 'ar' ? 'افتح الوحدة التفاعلية الكاملة' : 'Open Full Interactive Module'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenBrief(FLAGSHIP_PROJECT)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-white/30 hover:border-white/60 text-white text-sm font-semibold"
+                >
+                  <Cpu className="w-4 h-4" aria-hidden="true" />
+                  {t(UI_STRINGS.projects.inspectBrief, lang)}
+                </button>
+              </div>
+            </div>
+            <dl className="lg:col-span-2 grid grid-cols-2 gap-2.5">
+              {FLAGSHIP_IRRIGATION_META.highlights.map((h) => (
+                <div key={h.value} className="rounded-lg bg-white/5 border border-white/10 backdrop-blur-sm p-3">
+                  <dt className="text-[11px] text-slate-300">{t(h.label, lang)}</dt>
+                  <dd dir="ltr" className="font-mono text-sm sm:text-base font-bold text-teal-300 text-start">
+                    {h.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
         <div className="space-y-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+          {/* Collection scope: all vs Signature Series */}
+          <div
+            role="group"
+            aria-label={lang === 'ar' ? 'نطاق المجموعة' : 'Collection scope'}
+            className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-fit"
+          >
+            {(
+              [
+                { id: 'all', en: `All Projects (${GULF_PROJECTS.length})`, ar: `جميع المشاريع (${GULF_PROJECTS.length})` },
+                { id: 'signature', en: `Signature Series · Grades 10–12 (${signatureCount})`, ar: `السلسلة المميزة · الصفوف 10–12 (${signatureCount})` },
+              ] as const
+            ).map((opt) => {
+              const active = scope === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setScope(opt.id)}
+                  aria-pressed={active}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-300 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {opt.id === 'signature' && <Award className="w-3.5 h-3.5" aria-hidden="true" />}
+                  {lang === 'ar' ? opt.ar : opt.en}
+                </button>
+              );
+            })}
+          </div>
+
           {/* Level 1-4 Segmented Filter */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div
@@ -221,12 +347,15 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
           <button
             type="button"
             onClick={() => {
+              setScope('all');
               setSelectedLevel('all');
               setSelectedCategory('all');
             }}
             className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800"
           >
-            {lang === 'ar' ? 'عرض جميع المشاريع (14)' : 'Show All 14 Projects'}
+            {lang === 'ar'
+              ? `عرض جميع المشاريع (${GULF_PROJECTS.length})`
+              : `Show All ${GULF_PROJECTS.length} Projects`}
           </button>
         </div>
       ) : (
@@ -238,11 +367,31 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
             return (
               <article
                 key={project.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col justify-between"
+                className={`rounded-xl border bg-white dark:bg-slate-900 overflow-hidden flex flex-col justify-between ${
+                  project.signature
+                    ? 'border-amber-300/80 dark:border-amber-800/70'
+                    : 'border-slate-200 dark:border-slate-800'
+                }`}
               >
                 <div>
                   {/* Editorial Photo OR Architectural Hardware Blueprint Visual */}
                   <div className="aspect-[16/10] w-full bg-slate-900 relative overflow-hidden border-b border-slate-200 dark:border-slate-800">
+                    {project.signature && (
+                      <span className="absolute top-2.5 start-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-amber-400 text-slate-950 px-2.5 py-0.5 text-[11px] font-bold shadow">
+                        {project.award ? (
+                          <Trophy className="w-3 h-3" aria-hidden="true" />
+                        ) : (
+                          <Award className="w-3 h-3" aria-hidden="true" />
+                        )}
+                        {project.award
+                          ? lang === 'ar'
+                            ? 'فائز بجائزة'
+                            : 'Award-winning'
+                          : lang === 'ar'
+                          ? 'السلسلة المميزة'
+                          : 'Signature'}
+                      </span>
+                    )}
                     {!imgBroken ? (
                       <img
                         src={project.imageUrl}
@@ -276,7 +425,7 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                             height="64"
                             rx="6"
                             fill="#0f172a"
-                            stroke={project.level >= 3 ? '#2dd4bf' : '#14b8a6'}
+                            stroke={isEsp32Platform(project) ? '#2dd4bf' : '#14b8a6'}
                             strokeWidth="1.6"
                           />
                           <text
@@ -288,7 +437,7 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                             fontWeight="700"
                             fontFamily="IBM Plex Mono"
                           >
-                            {project.level >= 3 ? 'ESP32 3.3V' : 'UNO 5V'}
+                            {isEsp32Platform(project) ? 'ESP32 3.3V' : 'UNO 5V'}
                           </text>
                           <text
                             x="59"
@@ -370,6 +519,14 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                         {project.durationHours}
                         {lang === 'ar' ? ' س' : 'h'}
                       </span>
+                      {project.gradeBand && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-semibold text-amber-700 dark:text-amber-400">
+                            {lang === 'ar' ? 'الصفوف 10–12' : project.gradeBand}
+                          </span>
+                        </>
+                      )}
                     </div>
 
                     <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
@@ -394,22 +551,21 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                       <span>{t(UI_STRINGS.projects.inspectBrief, lang)}</span>
                     </button>
 
+                    {project.fullModuleId === 'flagship-irrigation' && (
+                      <button
+                        type="button"
+                        onClick={() => setFlagshipOpen(true)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline whitespace-nowrap"
+                      >
+                        <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{lang === 'ar' ? 'الوحدة الكاملة' : 'Full Module'}</span>
+                      </button>
+                    )}
+
                     {project.linkedLessonId && (
                       <button
                         type="button"
-                        onClick={() =>
-                          onLaunchLab(
-                            project.linkedLessonId === 'L4-01'
-                              ? 'falaj'
-                              : project.linkedLessonId === 'L4-02'
-                              ? 'solar'
-                              : project.linkedLessonId === 'L4-03'
-                              ? 'hvac'
-                              : project.linkedLessonId === 'L4-04'
-                              ? 'wadi'
-                              : 'lamp',
-                          )
-                        }
+                        onClick={() => onLaunchLab(labModuleFor(project.linkedLessonId))}
                         className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline whitespace-nowrap"
                       >
                         <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -570,6 +726,27 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                     </p>
                   </section>
 
+                  {activeProject.physicsFocus && (
+                    <section className="rounded-lg border border-teal-200 dark:border-teal-900 bg-teal-50/60 dark:bg-teal-950/30 p-4 space-y-2">
+                      <div className="flex items-center gap-2 text-teal-900 dark:text-teal-300">
+                        <Atom className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <h3 className="text-sm font-bold">
+                          {lang === 'ar' ? 'المحور الفيزيائي: ' : 'Physics Focus: '}
+                          {t(activeProject.physicsFocus.title, lang)}
+                        </h3>
+                      </div>
+                      <p
+                        dir="ltr"
+                        className="font-mono text-xs text-teal-900 dark:text-teal-200 bg-white/70 dark:bg-slate-950 border border-teal-200 dark:border-teal-900 rounded-md px-3 py-2 text-start"
+                      >
+                        {activeProject.physicsFocus.formula}
+                      </p>
+                      <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                        <BidiText text={t(activeProject.physicsFocus.explanation, lang)} lang={lang} />
+                      </p>
+                    </section>
+                  )}
+
                   {/* Required Components (BOM) */}
                   <section className="space-y-2">
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -673,6 +850,31 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                       <code>{activeProject.starterCode}</code>
                     </pre>
                   </section>
+
+                  {activeProject.companionCode && (
+                    <section className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white">
+                          <Terminal className="w-4 h-4 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+                          {t(activeProject.companionCode.title, lang)}
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyCode(activeProject.companionCode!.code)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-teal-600"
+                        >
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{t(UI_STRINGS.projects.copyCode, lang)}</span>
+                        </button>
+                      </div>
+                      <pre
+                        dir="ltr"
+                        className="rounded-lg bg-slate-950 border border-violet-900/60 p-4 text-xs font-mono text-slate-100 overflow-x-auto leading-6 text-start max-h-[50vh]"
+                      >
+                        <code>{activeProject.companionCode.code}</code>
+                      </pre>
+                    </section>
+                  )}
 
                   {/* Hardware Reality Check Warnings */}
                   <section className="rounded-lg border border-amber-300 dark:border-amber-800/70 bg-amber-50/75 dark:bg-amber-950/30 p-4 space-y-3">
@@ -783,20 +985,24 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                       : 'AI Engineering Mentor'}
                   </span>
                 </button>
+                {activeProject.fullModuleId === 'flagship-irrigation' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveProject(null);
+                      setFlagshipOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-semibold whitespace-nowrap"
+                  >
+                    <Trophy className="w-4 h-4" aria-hidden="true" />
+                    <span>{lang === 'ar' ? 'الوحدة التفاعلية الكاملة' : 'Full Interactive Module'}</span>
+                  </button>
+                )}
                 {activeProject.linkedLessonId && (
                   <button
                     type="button"
                     onClick={() => {
-                      const mod =
-                        activeProject.linkedLessonId === 'L4-01'
-                          ? 'falaj'
-                          : activeProject.linkedLessonId === 'L4-02'
-                          ? 'solar'
-                          : activeProject.linkedLessonId === 'L4-03'
-                          ? 'hvac'
-                          : activeProject.linkedLessonId === 'L4-04'
-                          ? 'wadi'
-                          : 'lamp';
+                      const mod = labModuleFor(activeProject.linkedLessonId);
                       setActiveProject(null);
                       onLaunchLab(mod);
                     }}
@@ -818,6 +1024,16 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
           </div>
         </div>
       )}
+
+      <FlagshipIrrigationModuleView
+        lang={lang}
+        open={flagshipOpen}
+        onClose={() => setFlagshipOpen(false)}
+        onOpenMentor={(ctx) => {
+          setFlagshipOpen(false);
+          onOpenMentor(ctx);
+        }}
+      />
     </div>
   );
 };

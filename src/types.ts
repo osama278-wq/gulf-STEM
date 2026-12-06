@@ -161,6 +161,45 @@ export interface GulfProject {
   realityChecks: BilingualText[];
   rubric: ProjectRubricLevel[];
   linkedLessonId?: string;
+  /** Osama Al-Sharif Signature Series (Grades 10–12) */
+  signature?: boolean;
+  gradeBand?: string;
+  award?: BilingualText;
+  /** Opens a dedicated full interactive module instead of the generic brief */
+  fullModuleId?: 'flagship-irrigation';
+  /** Physics / maths principle shown in the brief */
+  physicsFocus?: { title: BilingualText; formula: string; explanation: BilingualText };
+  /** Second-language companion code (e.g. Python pyserial telemetry node) */
+  companionCode?: { language: 'python'; title: BilingualText; code: string };
+}
+
+/* ---------- Lab & Component Safety Encyclopedia (interactive cards) ---------- */
+
+export type EncyclopediaRuleTag =
+  | '5V_TTL'
+  | '3V3_ONLY'
+  | 'ADC1_WIFI'
+  | 'ISOLATED_POWER'
+  | 'LAB_SAFETY';
+
+export type EncyclopediaKind = 'board' | 'sensor' | 'actuator' | 'driver' | 'safety';
+
+export interface EncyclopediaCard {
+  id: string;
+  kind: EncyclopediaKind;
+  name: BilingualText;
+  partCode: string;
+  logicVoltage: string;
+  supplyVoltage: string;
+  ruleTags: EncyclopediaRuleTag[];
+  summary: BilingualText;
+  physics: { title: BilingualText; formula?: string; explanation: BilingualText };
+  pinout: { pin: string; role: BilingualText }[];
+  protection: BilingualText[];
+  safetyChecklist: BilingualText[];
+  commonMistake: BilingualText;
+  codeSnippet?: string;
+  usedInProjectIds: string[];
 }
 
 export type VoltageRuleTag = '5V_TTL' | '3V3_ONLY' | 'ADC1_WIFI' | 'EXT_POWER_GND';

@@ -5,7 +5,8 @@ import type {
   RubricCriterion,
 } from '../types';
 
-export { GULF_PROJECTS } from './gulfProjectsData';
+export { GULF_PROJECTS, SIGNATURE_PROJECTS, FLAGSHIP_PROJECT } from './gulfProjectsData';
+export { LAB_ENCYCLOPEDIA, ENCYCLOPEDIA_RULES } from './labEncyclopediaData';
 export {
   GLOSSARY_ENTRIES,
   OWASP_IOT_CHECKLIST,

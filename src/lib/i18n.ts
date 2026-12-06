@@ -152,8 +152,8 @@ export const UI_STRINGS = {
   projects: {
     title: { en: 'Gulf PBL Project Studio', ar: 'استوديو مشاريع الخليج التطبيقية' },
     subtitle: {
-      en: 'Fourteen real-world hardware and IoT engineering blueprints across Levels 1–4 with safe pinout tables, starter C++ code, hardware reality checks, and 4-level rubrics.',
-      ar: 'أربعة عشر مخططاً هندسياً للعتاد وإنترنت الأشياء عبر المستويات 1–4، تتضمن جداول توصيل آمنة وشيفرات C++ وتحذيرات الواقع العتادي وسلم تقييم رباعي.',
+      en: 'Osama Al-Sharif’s Signature Series for Grades 10–12 plus real-world hardware and IoT blueprints across Levels 1–4 — safe pinout tables, C++ and Python code, physics focus, hardware reality checks, and 4-level rubrics.',
+      ar: 'سلسلة مشاريع أسامة الشريف المميزة للصفوف 10–12 إضافة إلى مخططات هندسية للعتاد وإنترنت الأشياء عبر المستويات 1–4 — جداول توصيل آمنة وشيفرات C++ و Python ومحور فيزيائي وتحذيرات عتادية وسلم تقييم رباعي.',
     },
     allLevels: { en: 'All Levels', ar: 'جميع المستويات' },
     categories: {
@@ -184,7 +184,8 @@ export const UI_STRINGS = {
       ar: 'موسوعة المكونات وقواعد الجهد 5V مقابل 3.3V، المعجم الثنائي، أداة تشخيص الأعطال، وقائمة فحص أمان OWASP IoT قبل النشر.',
     },
     tabs: {
-      components: { en: 'Component & Safety Encyclopedia', ar: 'موسوعة المكونات والسلامة' },
+      encyclopedia: { en: 'Lab & Component Encyclopedia', ar: 'موسوعة المكونات وسلامة المختبر' },
+      components: { en: 'Quick Specs (12 Parts)', ar: 'المواصفات السريعة (12 مكوناً)' },
       glossary: { en: 'Bilingual Glossary', ar: 'المعجم الثنائي' },
       troubleshooting: { en: 'Diagnostic Tool', ar: 'تشخيص الأعطال' },
       security: { en: 'OWASP IoT Checklist', ar: 'قائمة أمن OWASP IoT' },

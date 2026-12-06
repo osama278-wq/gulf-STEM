@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
+  FlaskConical,
   CheckCircle2,
   Cpu,
   Search,
@@ -18,8 +19,9 @@ import {
 import { t, UI_STRINGS } from '../lib/i18n';
 import type { Language, VoltageRuleTag } from '../types';
 import { BidiText } from './BidiText';
+import { LabEncyclopediaView } from './LabEncyclopediaView';
 
-type RefTab = 'components' | 'glossary' | 'troubleshooting' | 'security';
+type RefTab = 'encyclopedia' | 'components' | 'glossary' | 'troubleshooting' | 'security';
 type RuleFilter = 'ALL' | VoltageRuleTag;
 type DiagDomainFilter = 'all' | 'hardware' | 'code' | 'esp32';
 
@@ -45,7 +47,7 @@ const RULE_LABELS: Record<
 export const ReferenceContent: React.FC<ReferenceContentProps> = ({
   lang,
   compact = false,
-  initialTab = 'components',
+  initialTab = 'encyclopedia',
   securityChecklistIds,
   onToggleSecurityItem,
 }) => {
@@ -127,6 +129,7 @@ export const ReferenceContent: React.FC<ReferenceContentProps> = ({
         >
           {(
             [
+              { id: 'encyclopedia', icon: FlaskConical },
               { id: 'components', icon: Cpu },
               { id: 'troubleshooting', icon: Wrench },
               { id: 'security', icon: ShieldCheck },
@@ -172,7 +175,12 @@ export const ReferenceContent: React.FC<ReferenceContentProps> = ({
         )}
       </div>
 
-      {/* Tab 1: Component & Safety Encyclopedia (12 Components + 3 Golden Voltage Rules) */}
+      {/* Tab 0: Interactive Component & Lab Safety Encyclopedia (Signature Series) */}
+      {activeTab === 'encyclopedia' && (
+        <LabEncyclopediaView lang={lang} query={query} compact={compact} />
+      )}
+
+      {/* Tab 1: Quick component specs (12 Components + 3 Golden Voltage Rules) */}
       {activeTab === 'components' && (
         <div className="space-y-5">
           {/* 3 Golden Electrical Safety Rules Strip */}
