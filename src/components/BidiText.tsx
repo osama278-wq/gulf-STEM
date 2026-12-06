@@ -6,8 +6,13 @@ import type { Language } from '../types';
  * pin names (GND, 5V, 3V3, GPIO34, ~D9, A0), C++ identifiers, and numeric units inside
  * <bdi dir="ltr"> when rendering Arabic prose so RTL punctuation never scrambles notation.
  */
-const TECH_TOKEN_REGEX =
-  /((?:\b\d+(?:\.\d+)?-[A-Za-z]+)|(?:[~]?[A-Za-z][A-Za-z0-9_/.+()-]*(?:[\s-]+[A-Za-z0-9_/.+()-]+)*)|(?:\b\d+(?:\.\d+)?\s*(?:kΩ|MΩ|Ω|mA|V|Hz|kHz|MHz|bps|ppm|cm|°C|ms|µs|%)(?:[/-]\d+(?:\.\d+)?\s*(?:kΩ|MΩ|Ω|mA|V|Hz|kHz|MHz|bps|ppm|cm|°C|ms|µs|%))*))/g;
+const UNIT_PATTERN =
+  '(?:kΩ|MΩ|Ω|mAh|mA|µA|µF|nF|pF|mF|kWh|MWh|Wh\\/day|Wh|kW|W\\/m²|W|V|kHz|MHz|Hz|bps|ppm|cm\\/min|cm|m\\/s|°C|ms|µs|s|%)';
+
+const TECH_TOKEN_REGEX = new RegExp(
+  `((?:\\b3V3\\b)|(?:\\b\\d+S\\b(?:\\s+[A-Za-z0-9]+)?)|(?:\\b\\d+(?:\\.\\d+)?-[A-Za-z]+)|(?:[~]?[A-Za-z][A-Za-z0-9_/.+()-]*(?:[\\s-]+[A-Za-z0-9_/.+()-]+)*)|(?:\\b\\d+(?:\\.\\d+)?\\s*${UNIT_PATTERN}(?:[/-]\\d+(?:\\.\\d+)?\\s*${UNIT_PATTERN})*))`,
+  'g',
+);
 
 interface BidiTextProps {
   text: string;

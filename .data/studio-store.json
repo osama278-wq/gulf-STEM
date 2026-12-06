@@ -269,7 +269,6 @@
     "proj-l4-falaj-irrigation"
   ],
   "securityChecklistIds": [
-    "owasp-1",
     "owasp-4"
   ]
 }

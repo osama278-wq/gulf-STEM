@@ -31,11 +31,19 @@ import type {
 } from '../types';
 import { BidiText } from './BidiText';
 import { CircuitWorkbench } from './CircuitWorkbench';
+import { FalajPblModuleView } from './FalajPblModuleView';
 import { HardwareBridgePanel } from './HardwareBridgePanel';
+import { HvacPblModuleView } from './HvacPblModuleView';
+import { SolarWiperPblModuleView } from './SolarWiperPblModuleView';
+import { WadiPblModuleView } from './WadiPblModuleView';
 
 interface InteractiveLabViewProps {
   lang: Language;
   state: StudioState;
+  activeLabModule: 'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi';
+  onSelectLabModule: (
+    moduleId: 'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi',
+  ) => void;
   onOpenReference: () => void;
   onOpenMentor: (ctx: MentorContext) => void;
   onSubmitPredict: (answers: Record<string, string>) => Promise<void>;
@@ -53,6 +61,7 @@ interface InteractiveLabViewProps {
     rubricScores: Record<string, 1 | 2 | 3 | 4>;
   }) => Promise<boolean>;
   onResetLesson: () => Promise<void>;
+  onToggleSecurityItem: (itemId: string) => Promise<void>;
   onGoToPortfolio: () => void;
 }
 
@@ -96,6 +105,8 @@ void loop() {
 export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
   lang,
   state,
+  activeLabModule,
+  onSelectLabModule,
   onOpenReference,
   onOpenMentor,
   onSubmitPredict,
@@ -103,6 +114,7 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
   onVerifyModify,
   onSaveNotebook,
   onResetLesson,
+  onToggleSecurityItem,
   onGoToPortfolio,
 }) => {
   const [activeStage, setActiveStage] = useState<PrimmStage>(
@@ -269,8 +281,123 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-      {/* Lab Top Context & PRIMM 5-Stage Bar */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-4">
+      {/* Interactive Lab Module Switcher (Level 1 Arduino Uno vs Level 4 ESP32 Smart Falaj) */}
+      <div
+        role="tablist"
+        aria-label={
+          lang === 'ar' ? 'اختيار وحدة المختبر التفاعلي' : 'Select Interactive Lab Module'
+        }
+        className="flex flex-wrap items-center gap-2 p-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-fit"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeLabModule === 'lamp'}
+          onClick={() => onSelectLabModule('lamp')}
+          className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+            activeLabModule === 'lamp'
+              ? 'bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          {lang === 'ar'
+            ? 'المستوى 1 · مصباح ذكي (Arduino Uno 5V)'
+            : 'Level 1 · Smart Light-Adaptive Lamp (Uno 5V)'}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeLabModule === 'falaj'}
+          onClick={() => onSelectLabModule('falaj')}
+          className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+            activeLabModule === 'falaj'
+              ? 'bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          {lang === 'ar'
+            ? 'المستوى 4 · نظام الري بالتنقيط وبوابة الفلج الذكية (ESP32 3.3V)'
+            : 'Level 4 · Smart Falaj & Precision Drip Controller (ESP32 3.3V)'}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeLabModule === 'solar'}
+          onClick={() => onSelectLabModule('solar')}
+          className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+            activeLabModule === 'solar'
+              ? 'bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          {lang === 'ar'
+            ? 'المستوى 4 · روبوت تنظيف الألواح الشمسية (ESP32 + L298N)'
+            : 'Level 4 · Solar PV Dust-Wiper Robot (ESP32 + L298N)'}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeLabModule === 'hvac'}
+          onClick={() => onSelectLabModule('hvac')}
+          className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+            activeLabModule === 'hvac'
+              ? 'bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          {lang === 'ar'
+            ? 'المستوى 4 · التحكم الذكي بالتكييف (ESP32 + OLED)'
+            : 'Level 4 · Zero-Waste Classroom HVAC (ESP32 + OLED)'}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeLabModule === 'wadi'}
+          onClick={() => onSelectLabModule('wadi')}
+          className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+            activeLabModule === 'wadi'
+              ? 'bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          {lang === 'ar'
+            ? 'المستوى 4 · نظام إنذار الأودية والخزانات (10 µA)'
+            : 'Level 4 · Solar Wadi Flood Node (10 µA)'}
+        </button>
+      </div>
+
+      {activeLabModule === 'falaj' ? (
+        <FalajPblModuleView
+          lang={lang}
+          onOpenReference={onOpenReference}
+          onOpenMentor={onOpenMentor}
+          onSaveNotebook={onSaveNotebook}
+          onGoToPortfolio={onGoToPortfolio}
+        />
+      ) : activeLabModule === 'solar' ? (
+        <SolarWiperPblModuleView
+          lang={lang}
+          onOpenReference={onOpenReference}
+          onOpenMentor={onOpenMentor}
+        />
+      ) : activeLabModule === 'hvac' ? (
+        <HvacPblModuleView
+          lang={lang}
+          securityChecklistIds={state.securityChecklistIds ?? []}
+          onToggleSecurityItem={onToggleSecurityItem}
+          onOpenReference={onOpenReference}
+          onOpenMentor={onOpenMentor}
+        />
+      ) : activeLabModule === 'wadi' ? (
+        <WadiPblModuleView
+          lang={lang}
+          onOpenReference={onOpenReference}
+          onOpenMentor={onOpenMentor}
+        />
+      ) : (
+        <>
+          {/* Lab Top Context & PRIMM 5-Stage Bar */}
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="space-y-0.5">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -1188,6 +1315,8 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
           },
         ]}
       />
+        </>
+      )}
     </div>
   );
 };

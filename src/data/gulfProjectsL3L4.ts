@@ -438,6 +438,7 @@ void loop() {
     platform: 'ESP32 · Relay + 12V Valve',
     voltage: '3.3V Logic / 12V Solenoid Rail',
     durationHours: 6,
+    linkedLessonId: 'L4-01',
     imageUrl: '/src/assets/images/gulf_smart_irrigation_1796537283501.jpg',
     bom: [
       'ESP32-WROOM-32E DevKit V1',
@@ -584,12 +585,13 @@ void loop() {
       ar: 'يخفض الغبار الصحراوي إنتاج الألواح الشمسية بنسبة 15–35% بعد الرياح؛ حساب نسبة التغبّر عبر LDR مزدوج يشغّل المسّاحة فقط عند الحاجة.',
     },
     summary: {
-      en: 'Compares a reference clean-glass LDR (GPIO34) against a panel-surface LDR (GPIO35) on ESP32 ADC1; when soiling loss exceeds 18% during daylight, activates a motorized microfiber wiper pass.',
-      ar: 'يقارن بين LDR مرجعي نظيف (GPIO34) وآخر على سطح اللوح (GPIO35) عبر ADC1؛ وعند تجاوز فقدان الإشعاع 18% نهاراً يشغل مسّاحة الألياف تلقائياً.',
+      en: 'Compares a reference clean-glass LDR (GPIO34) against a panel-surface LDR (GPIO35) on ESP32 ADC1; when soiling attenuation reaches ≥15% in daylight, drives a 7.4V L298N differential-drive wiper and logs before/after recovery curves.',
+      ar: 'يقارن بين LDR مرجعي نظيف (GPIO34) وآخر على سطح اللوح (GPIO35) عبر ADC1؛ وعند بلوغ التوهين ≥15% نهاراً يفعّل مسّاحة L298N المعزولة بجهد 7.4V ويسجّل منحنيات الاستعادة.',
     },
-    platform: 'ESP32 · Dual ADC1 + Servo/L298N',
-    voltage: '3.3V Logic / 6V External Actuator Rail',
+    platform: 'ESP32 · Dual ADC1 + L298N (7.4V)',
+    voltage: '3.3V Logic / Isolated 7.4V Battery + Shared GND',
     durationHours: 6.5,
+    linkedLessonId: 'L4-02',
     imageUrl: '/src/assets/images/gulf_solar_tracker_1796537281176.jpg',
     bom: [
       'ESP32-WROOM-32E DevKit V1',
@@ -720,110 +722,147 @@ void loop() {
     category: 'cooling',
     level: 4,
     title: {
-      en: 'Smart Classroom HVAC Controller (Occupancy + Shading + PWM)',
-      ar: 'وحدة التحكم الذكي بتكييف الفصل (الحركة والتظليل و PWM)',
+      en: 'Zero-Waste Smart Classroom HVAC Controller (DHT22 + PIR + Reed + OLED)',
+      ar: 'نظام التحكم الذكي بالتكييف وإشغال الفصول (DHT22 + PIR + OLED)',
     },
     gulfContext: {
       en: 'Reducing Peak Summer Cooling Loads in GCC Buildings',
       ar: 'خفض أحمال التكييف في ذروة الصيف بالمباني التعليمية الخليجية',
     },
     gulfProblem: {
-      en: 'Air conditioning accounts for up to 70% of peak summer electricity in the Gulf. Classrooms cooled to 21°C while unoccupied waste huge energy; combining PIR occupancy, DHT22 sensing, and automated louver shading cuts HVAC load dramatically.',
-      ar: 'يستهلك التكييف حتى 70% من ذروة الكهرباء صيفاً في الخليج؛ دمج مستشعر الحركة PIR و DHT22 وشرائح التظليل يخفض الحمل الحراري بكفاءة.',
+      en: 'Air conditioning accounts for up to 70% of peak summer electricity in the Gulf. Classrooms cooled to 21°C while unoccupied or with doors propped open waste huge energy; fusing DHT22, PIR occupancy, and a door reed switch cuts HVAC waste dramatically.',
+      ar: 'يستهلك التكييف حتى 70% من ذروة الكهرباء صيفاً في الخليج؛ دمج مستشعر DHT22 وحساس الحركة PIR ومفتاح الباب المغناطيسي يلغي هدر التبريد.',
     },
     summary: {
-      en: 'Coordinates PIR HC-SR501 occupancy timeout (10 min grace period), DHT22 temperature setpoint with hysteresis, SG90 shading louver angle, and PWM ventilation fan speed.',
-      ar: 'ينسّق بين مستشعر الحركة PIR HC-SR501 (مهلة 10 دقائق) وحرارة DHT22 مع الهسترة وزاوية شرائح التظليل بالسيرفو وسرعة مروحة PWM.',
+      en: 'Fuses DHT22 (GPIO4 + 10kΩ), HC-SR501 PIR (GPIO27), and door reed switch (GPIO32 INPUT_PULLUP) with a non-blocking 2-minute millis() setback timer and live SSD1306 OLED (0x3C) kWh readout.',
+      ar: 'يدمج DHT22 (GPIO4 + 10kΩ) و PIR (GPIO27) ومفتاح الباب (GPIO32 INPUT_PULLUP) مع مؤقت توفير دقيقتين بـ millis() وشاشة SSD1306 OLED (0x3C).',
     },
-    platform: 'ESP32 · PIR + DHT22 + Servo + Fan',
-    voltage: '3.3V Logic / External 5V Servo & 12V Fan',
+    platform: 'ESP32 · DHT22 + PIR + Reed + OLED (0x3C)',
+    voltage: '3.3V Logic (10kΩ Pull-Up & INPUT_PULLUP)',
     durationHours: 6,
+    linkedLessonId: 'L4-03',
     imageUrl: '/src/assets/images/gulf_smart_cooling_1796537283496.jpg',
     bom: [
-      'ESP32-WROOM-32E DevKit V1',
-      'PIR HC-SR501 Motion Sensor (3.3V Digital Output)',
-      'DHT22 Temperature & Humidity Sensor',
-      'SG90 Servo (Shading Louver) on External 5V Rail',
-      '12V Cooling Fan + Logic-Level IRLZ44N MOSFET + 1N4007 Diode',
+      'ESP32-WROOM-32E DevKit V1 (3.3V Logic)',
+      'DHT22 (AM2302) Sensor + External 10kΩ Pull-Up Resistor to 3V3',
+      'HC-SR501 PIR Motion Sensor (5V VIN, Native 3.3V OUT on GPIO27)',
+      'Magnetic Door Reed Switch (GPIO32 ↔ GND using INPUT_PULLUP)',
+      'SSD1306 128×64 I2C OLED Display (Address 0x3C · SDA=21, SCL=22)',
+      'Opto-Isolated Low-Voltage HVAC/Relay Indicator Module (GPIO19)',
     ],
     wiringTable: [
       {
-        componentPin: 'PIR HC-SR501 VCC / OUT / GND',
-        boardPin: '5V (VIN) / GPIO27 / GND',
-        railOrSignal: '5V Power, Native 3.3V Logic OUT',
-        note: {
-          en: 'HC-SR501 uses an onboard 3.3V regulator so OUT is safely 3.3V for ESP32.',
-          ar: 'يمتلك HC-SR501 منظماً داخلياً يخرج إشارة 3.3V آمنة تماماً لـ ESP32.',
-        },
-      },
-      {
-        componentPin: 'DHT22 DATA',
+        componentPin: 'DHT22 DATA (+ 10kΩ → 3V3)',
         boardPin: 'GPIO4 (3V3 Powered)',
-        railOrSignal: '3.3V Digital Sensor',
+        railOrSignal: '3.3V 1-Wire (External 10kΩ Pull-Up)',
         note: {
-          en: 'Measures room temperature every 2.5s to modulate cooling stage.',
-          ar: 'يقيس حرارة الغرفة كل 2.5 ثانية لضبط مرحلة التبريد.',
+          en: 'Rated −40°C to +80°C; DHT11 fails above 50°C in Gulf sunlit window sills and plenums. Poll every >= 2.5s.',
+          ar: 'يعمل من −40°C حتى +80°C (يفشل DHT11 فوق 50°C)؛ أضف مقاومة رفع 10kΩ إلى 3V3 واقرأه كل 2.5 ثانية.',
         },
       },
       {
-        componentPin: 'SG90 Louver Servo + Fan MOSFET',
-        boardPin: 'GPIO18 (Servo) / GPIO19 (PWM Fan)',
-        railOrSignal: 'Isolated 5V & 12V Power + Shared GND',
+        componentPin: 'HC-SR501 PIR Motion OUT',
+        boardPin: 'GPIO27 (5V VIN / GND)',
+        railOrSignal: 'Native 3.3V Digital Output',
         note: {
-          en: 'Close shading louvers automatically when room temp > 26°C or unoccupied.',
-          ar: 'يغلق شرائح التظليل تلقائياً عند ارتفاع الحرارة فوق 26°C أو خلو الفصل.',
+          en: 'Onboard 3.3V regulator makes OUT safe directly on ESP32 GPIO27; allow 30–60s warm-up after boot.',
+          ar: 'يمتلك HC-SR501 منظماً داخلياً يخرج إشارة 3.3V آمنة مباشرة لـ GPIO27.',
+        },
+      },
+      {
+        componentPin: 'Magnetic Door Reed Switch',
+        boardPin: 'GPIO32 ↔ GND',
+        railOrSignal: 'INPUT_PULLUP (LOW=Closed, HIGH=Open)',
+        note: {
+          en: 'Uses ESP32 internal pull-up so closed=LOW and open=HIGH without floating EMI noise (GPIO34–39 lack pull-ups).',
+          ar: 'يستخدم INPUT_PULLUP الداخلي على GPIO32 لتجنب التذبذب العشوائي عند فتح الباب أو إغلاقه.',
+        },
+      },
+      {
+        componentPin: 'SSD1306 128×64 OLED (I2C)',
+        boardPin: 'GPIO21 (SDA) / GPIO22 (SCL)',
+        railOrSignal: '3.3V I2C Bus · Address 0x3C',
+        note: {
+          en: 'Displays live Temperature, Heat Index, Occupancy/Door status, and estimated daily kWh saved.',
+          ar: 'يعرض الحرارة ومؤشر الحرارة وحالة الإشغال/الباب والطاقة الموفرة بـ kWh لحظياً على العنوان 0x3C.',
         },
       },
     ],
-    starterCode: `// Level 4: Smart Classroom HVAC Controller (PIR + DHT22 + Louver + PWM Fan)
+    starterCode: `// Level 4: Zero-Waste Smart Classroom HVAC Controller
+// ESP32 + DHT22 (GPIO4+10k) + PIR (GPIO27) + Reed (GPIO32 INPUT_PULLUP) + OLED (0x3C)
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
 #include <DHT.h>
-#include <ESP32Servo.h>
+#include "secrets.h" // OWASP IoT: Keep Wi-Fi & MQTT credentials outside git!
 
-const int PIR_PIN = 27, DHT_PIN = 4, SERVO_PIN = 18, FAN_PWM_PIN = 19;
-const unsigned long VACANCY_GRACE_MS = 600000UL; // 10 min occupancy hold
+#define PIN_DHT22      4     // + 10kOhm pull-up to 3V3 (DHT11 fails >50C!)
+#define PIN_PIR        27    // HC-SR501 motion output (3.3V)
+#define PIN_DOOR_REED  32    // Magnetic reed switch using INPUT_PULLUP
+#define PIN_HVAC_RELAY 19    // Opto-isolated low-voltage AC relay
+#define OLED_ADDR      0x3C  // SSD1306 I2C (SDA=21, SCL=22)
 
-DHT dht(DHT_PIN, DHT22);
-Servo louver;
-unsigned long lastMotionMs = 0;
+const unsigned long SETBACK_MS    = 120000UL; // Non-blocking 2-minute setback timer
+const unsigned long DOOR_GRACE_MS = 30000UL;  // 30s door-open pause grace
+const unsigned long DHT_PERIOD_MS = 2500UL;
+
+DHT dht(PIN_DHT22, DHT22);
+Adafruit_SSD1306 oled(128, 64, &Wire, -1);
+
+unsigned long lastMotionMs = 0, doorOpenedMs = 0, lastDhtMs = 0;
+bool wasDoorOpen = false;
+float tempC = 24.5f, hum = 50.0f, heatIdx = 25.0f, kwhSaved = 0.0f;
 
 void setup() {
   Serial.begin(115200);
-  pinMode(PIR_PIN, INPUT);
-  pinMode(FAN_PWM_PIN, OUTPUT);
+  pinMode(PIN_PIR, INPUT);
+  pinMode(PIN_DOOR_REED, INPUT_PULLUP); // LOW=closed, HIGH=open
+  pinMode(PIN_HVAC_RELAY, OUTPUT);
   dht.begin();
-  louver.attach(SERVO_PIN);
+  Wire.begin(21, 22);
+  oled.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR);
   lastMotionMs = millis();
 }
 
 void loop() {
-  if (digitalRead(PIR_PIN) == HIGH) lastMotionMs = millis();
-  bool occupied = (millis() - lastMotionMs) < VACANCY_GRACE_MS;
+  unsigned long now = millis();
+  if (now - lastDhtMs >= DHT_PERIOD_MS) {
+    lastDhtMs = now;
+    float t = dht.readTemperature(), h = dht.readHumidity();
+    if (!isnan(t) && !isnan(h)) {
+      tempC = t; hum = h; heatIdx = dht.computeHeatIndex(t, h, false);
+    }
+  }
+  bool occ = (digitalRead(PIN_PIR) == HIGH);
+  bool doorClosed = (digitalRead(PIN_DOOR_REED) == LOW);
+  if (occ) lastMotionMs = now;
+  if (!doorClosed && !wasDoorOpen) { doorOpenedMs = now; wasDoorOpen = true; }
+  else if (doorClosed) wasDoorOpen = false;
 
-  float t = dht.readTemperature();
-  if (isnan(t)) { delay(2500); return; }
+  bool doorPause = (!doorClosed && (now - doorOpenedMs >= DOOR_GRACE_MS));
+  bool ecoMode   = (!occ && (now - lastMotionMs >= SETBACK_MS));
+  bool acOn = doorPause ? false : (ecoMode ? tempC >= 27.0f : tempC >= 23.0f);
+  if (doorPause || ecoMode) kwhSaved += 0.0004f;
+  digitalWrite(PIN_HVAC_RELAY, acOn ? HIGH : LOW);
 
-  float targetTemp = occupied ? 23.5f : 28.0f; // Eco setback when empty
-  int louverAngle = (t > targetTemp || !occupied) ? 20 : 105; // Shade vs. daylight
-  int fanDuty = (t > targetTemp) ? constrain(map((int)(t * 10), (int)(targetTemp * 10), 340, 90, 255), 0, 255) : 0;
-
-  louver.write(louverAngle);
-  analogWrite(FAN_PWM_PIN, fanDuty);
-  Serial.printf("Occ=%d | T=%.1fC | Set=%.1fC | Louver=%ddeg | FanPWM=%d\\n",
-                occupied, t, targetTemp, louverAngle, fanDuty);
-  delay(2500);
+  oled.clearDisplay(); oled.setTextSize(1); oled.setTextColor(SSD1306_WHITE); oled.setCursor(0, 0);
+  oled.printf("T:%.1fC HI:%.1fC\\nRH:%.0f%% %s\\nMODE:%s\\nSAVED:%.2f kWh",
+              tempC, heatIdx, hum, !doorClosed ? "DOOR:OPEN" : (occ ? "OCC:YES" : "EMPTY"),
+              doorPause ? "PAUSE(DOOR)" : (ecoMode ? "ECO 27C" : "COOL 23C"), kwhSaved);
+  oled.display();
 }`,
     realityChecks: [
       {
-        en: 'HC-SR501 requires 30–60 seconds of warm-up after power-on to calibrate background infrared levels.',
-        ar: 'يحتاج مستشعر PIR HC-SR501 إلى 30–60 ثانية إحماء بعد التشغيل لمعايرة الأشعة تحت الحمراء.',
+        en: 'Never substitute DHT11 for DHT22 in Gulf schools — DHT11 fails above 50°C and saturates above 80% coastal RH, corrupting Heat Index.',
+        ar: 'لا تستبدل DHT22 بحساس DHT11 في مدارس الخليج، إذ يتعطل DHT11 فوق 50°C وفوق 80% رطوبة ساحلية.',
       },
       {
-        en: 'Never drop HVAC cooling immediately when PIR goes LOW — seated students sit still; enforce a 10-minute grace window.',
-        ar: 'لا توقف التكييف فور انخفاض إشارة PIR لأن الطلاب الجالسين لا يتحركون كثيراً؛ استخدم مهلة 10 دقائق.',
+        en: 'Always enable pinMode(32, INPUT_PULLUP) for the door reed switch and NEVER use delay(120000) for the 2-minute setback timer.',
+        ar: 'فعّل دائماً INPUT_PULLUP على GPIO32 لمفتاح الباب وتجنب delay(120000) حتى لا تتجمد الشاشة والمستشعرات.',
       },
       {
-        en: 'For real mains AC relays, high-school prototypes must use low-voltage 12V fans/mock loads — never wire 230V mains without licensed supervision.',
-        ar: 'في النماذج الطلابية استخدم مراوح 12V آمنة فقط؛ يمنع تماماً توصيل كهرباء المنزل 230V.',
+        en: 'Isolate Wi-Fi SSID/password and MQTT tokens inside a gitignored secrets.h file (OWASP IoT) and keep classroom prototypes on low-voltage loads only.',
+        ar: 'اعزل كلمات مرور Wi-Fi ورموز MQTT داخل secrets.h المستثنى في .gitignore، واقتصر في النماذج المدرسية على أحمال منخفضة الجهد فقط.',
       },
     ],
     rubric: [
@@ -831,32 +870,32 @@ void loop() {
         level: 1,
         label: { en: '1 · Emerging', ar: '1 · مبتدئ' },
         criteria: {
-          en: 'Fan runs solely on temperature with no occupancy awareness or louver control.',
-          ar: 'تعمل المروحة على الحرارة فقط دون استشعار الحركة أو التظليل.',
+          en: 'Uses blocking delay() or DHT11 without door reed INPUT_PULLUP or OLED readout.',
+          ar: 'يستخدم delay() المعطّلة أو DHT11 دون مفتاح باب INPUT_PULLUP أو شاشة OLED.',
         },
       },
       {
         level: 2,
         label: { en: '2 · Developing', ar: '2 · متطور' },
         criteria: {
-          en: 'Integrates PIR and DHT22, but turns cooling off instantly when motion pauses.',
-          ar: 'يدمج PIR و DHT22 لكنه يطفئ التبريد فور توقف الحركة دون مهلة.',
+          en: 'Reads DHT22, PIR, and reed switch, but omits 2-minute millis() setback or hardcodes Wi-Fi credentials.',
+          ar: 'يقرأ المستشعرات الثلاثة لكن دون مؤقت millis() لدقيقتين أو يكتب كلمات المرور مباشرة في الكود.',
         },
       },
       {
         level: 3,
         label: { en: '3 · Proficient', ar: '3 · متقن' },
         criteria: {
-          en: 'Eco setback with 10-min grace timer, proportional PWM fan, and louver shading.',
-          ar: 'وضع توفير الطاقة مع مهلة 10 دقائق ومروحة PWM تناسبية وتظليل تلقائي.',
+          en: 'Full non-blocking millis() 2-min setback, door-open pause, live 0x3C OLED telemetry, and secrets.h isolation.',
+          ar: 'مؤقت دقيقتين غير معطّل بـ millis() مع إيقاف فتح الباب وشاشة OLED 0x3C وعزل secrets.h.',
         },
       },
       {
         level: 4,
         label: { en: '4 · Exemplary', ar: '4 · متميز' },
         criteria: {
-          en: 'Adds OLED status readout, external isolated power rails, and estimated kWh savings telemetry.',
-          ar: 'يضيف شاشة OLED وعزل تغذية كامل مع تقدير الطاقة الكهربائية الموفّرة بـ kWh.',
+          en: 'Passes all 8 OWASP IoT checks, verifies thermal kWh/CO₂ savings math, and resolves all 4 fault-injection bugs.',
+          ar: 'يجتاز جميع بنود OWASP IoT الثمانية ويحسب وفر الطاقة و CO₂ ويصلح جميع الأعطال المحقونة الأربعة.',
         },
       },
     ],
@@ -1004,126 +1043,175 @@ void loop() {
     category: 'water',
     level: 4,
     title: {
-      en: 'Wadi Flash-Flood Early Warning Node (Ultrasonic + Rate-of-Rise)',
-      ar: 'عقدة الإنذار المبكر لسيول الأودية (قياس المنسوب ومعدل الارتفاع)',
+      en: 'Solar Wadi Flash-Flood & Tank Telemetry Node (1kΩ/2kΩ + Deep Sleep)',
+      ar: 'نظام الإنذار المبكر للأودية وخزانات المياه (مقسم 1kΩ/2kΩ + نوم عميق)',
     },
     gulfContext: {
-      en: 'Seasonal Wadi Flash-Flood Safety across Oman, UAE & Saudi Arabia',
-      ar: 'السلامة العامة والإنذار المبكر لسيول الأودية في الخليج العربي',
+      en: 'Seasonal Wadi Flash-Flood Safety & Rooftop Tank Telemetry across GCC',
+      ar: 'السلامة العامة والإنذار المبكر لسيول الأودية وخزانات المياه في الخليج',
     },
     gulfProblem: {
-      en: 'Rare but intense desert cloudbursts turn dry Gulf wadis into dangerous flash floods within minutes. Monitoring both water height AND rate-of-rise (cm/min) provides critical early warning before low-lying roads submerge.',
-      ar: 'تحوّل الأمطار الموسمية المفاجئة الأودية الجافة إلى سيول خطرة خلال دقائق؛ قياس المنسوب ومعدل الارتفاع (سم/دقيقة) يوفر إنذاراً مبكراً قبل غمر الطرق.',
+      en: 'Rare but intense desert cloudbursts turn dry Gulf wadis into dangerous flash floods within minutes. Monitoring both water height AND rate-of-rise (cm/min) with solar ESP32 Deep Sleep provides early warning before low-lying roads submerge.',
+      ar: 'تحوّل الأمطار الموسمية المفاجئة الأودية الجافة إلى سيول خطرة خلال دقائق؛ قياس المنسوب ومعدل الارتفاع (cm/min) عبر ESP32 شمسي بنوم عميق يوفر إنذاراً مبكراً قبل غمر الطرق.',
     },
     summary: {
-      en: 'Bridge-mounted ESP32 node with level-shifted ultrasonic depth sensing, rate-of-rise surge detection, hardware Watchdog Timer (WDT) recovery, and multi-stage beacon/IoT emergency alerts.',
-      ar: 'عقدة ESP32 مثبتة فوق الجسور بمستشعر فوق صوتي محمي بمقسم 1kΩ/2kΩ، تكتشف التسارع المفاجئ للمنسوب مع مؤقت Watchdog وتنبيهات طوارئ متعددة المراحل.',
+      en: 'Solar-powered ESP32 node using a 1kΩ/2kΩ 5V-to-3.33V Echo divider on GPIO18, temperature-compensated speed of sound, 10 µA Deep Sleep duty cycling, and local strobe/siren plus cloud flood alerts.',
+      ar: 'عقدة ESP32 شمسية بمقسم جهد 1kΩ/2kΩ على GPIO18 وتعويض سرعة الصوت بالحرارة ونوم عميق 10 µA مع إنذار ضوئي وصوتي وبلاغ سحابي فوري.',
     },
-    platform: 'ESP32 · Ultrasonic + WDT + Alert',
-    voltage: '5V Sensor / 3.3V Level-Shifted ESP32',
+    platform: 'ESP32 Deep Sleep (10 µA) · Ultrasonic + Solar',
+    voltage: '5V Sensor / 3.33V Scaled ECHO (GPIO18)',
     durationHours: 7,
-    schematicBadge: '1kΩ/2kΩ ECHO · Rate-of-Rise · WDT',
+    linkedLessonId: 'L4-04',
+    schematicBadge: '1kΩ/2kΩ GPIO18 · Rate-of-Rise · 10 µA Sleep',
     bom: [
-      'ESP32-WROOM-32E DevKit V1',
-      'Waterproof Ultrasonic Sensor (JSN-SR04T) + 1kΩ/2kΩ ECHO Divider',
-      'High-Visibility Amber Strobe LED + Piezo Alarm Siren',
-      'Solar LiFePO4 Power Bank + IP65 Sealed Enclosure',
-      'Tilt / Mounting Bracket for Overhead Bridge Span',
+      'ESP32-WROOM-32E DevKit V1 (10 µA Deep-Sleep capable)',
+      'Waterproof Ultrasonic Sensor (JSN-SR04T, 5V) + 1kΩ / 2kΩ ECHO Voltage Divider',
+      'Shaded Ambient Temperature Probe (DS18B20 / DHT22 + 10kΩ pull-up) for v(T)',
+      'High-Visibility Amber Strobe LED + Piezo Alarm Siren (2N2222 NPN Driver)',
+      '6V Solar Panel + 3.2V 2000mAh LiFePO4 Cell + IP65 Sealed Enclosure',
     ],
     wiringTable: [
       {
-        componentPin: 'Ultrasonic TRIG',
-        boardPin: 'GPIO18',
-        railOrSignal: '3.3V Trigger Output',
+        componentPin: 'JSN-SR04T ECHO → 1kΩ / 2kΩ Divider',
+        boardPin: 'GPIO18 (3.33V Safe)',
+        railOrSignal: '5V → 3.33V Level-Shifted Input',
         note: {
-          en: 'Fires 5-sample burst per check to filter turbulent water surface ripples.',
-          ar: 'يأخذ 5 عينات متتالية لتصفية تموجات سطح السيل.',
+          en: '1kΩ series from ECHO to GPIO18, 2kΩ from GPIO18 to GND clamps 5V pulses to 3.33V.',
+          ar: 'مقاومة 1kΩ على التوالي و2kΩ إلى GND تخفض نبضة 5V إلى 3.33V لحماية GPIO18.',
         },
       },
       {
-        componentPin: 'Ultrasonic ECHO → 1kΩ / 2kΩ Divider',
-        boardPin: 'GPIO19 (3.33V Max)',
-        railOrSignal: 'Level-Shifted Echo Input',
+        componentPin: 'JSN-SR04T TRIG',
+        boardPin: 'GPIO5 (3.3V Output)',
+        railOrSignal: '10 µs Ultrasonic Trigger',
         note: {
-          en: 'Mandatory 5V→3.3V protection on ESP32.',
-          ar: 'حماية إلزامية لخفض 5V إلى 3.3V على ESP32.',
+          en: 'Fires 5-sample median burst per wake cycle to reject turbulent flood splash noise.',
+          ar: 'يرسل 5 نبضات وسيطة في كل استيقاظ لعزل تشويش تموجات السيل.',
         },
       },
       {
-        componentPin: 'Warning Beacon / Siren Driver',
-        boardPin: 'GPIO26 (via MOSFET/Relay)',
-        railOrSignal: 'Isolated Alert Output',
+        componentPin: 'Ambient Temp Probe (v(T) Comp)',
+        boardPin: 'GPIO4 (10kΩ Pull-Up)',
+        railOrSignal: 'Shaded Air Temp Input',
         note: {
-          en: 'Activates immediately on LEVEL_CRITICAL or rapid SURGE_RATE > 5 cm/min.',
-          ar: 'يعمل فوراً عند تجاوز المنسوب الحرج أو تسارع الارتفاع بأكثر من 5 سم/دقيقة.',
+          en: 'Measures air temp for v(T) = 331.3 + 0.606·T so 45°C Gulf heat does not skew water height.',
+          ar: 'يقيس حرارة الهواء لمعادلة v(T) = 331.3 + 0.606·T لمنع خطأ حرارة الخليج.',
+        },
+      },
+      {
+        componentPin: 'Amber Strobe LED (via MOSFET)',
+        boardPin: 'GPIO25 (Visual Alarm)',
+        railOrSignal: '3.3V Gate → Isolated 5V Beacon',
+        note: {
+          en: 'Activates immediately when rate-of-rise >= 10 cm/min or height crosses critical limit.',
+          ar: 'يعمل فوراً عند تسارع المنسوب ≥ 10 cm/min أو بلوغ الارتفاع الحرج.',
+        },
+      },
+      {
+        componentPin: 'Piezo Siren (via 2N2222 NPN)',
+        boardPin: 'GPIO26 (Audio Alarm)',
+        railOrSignal: '1kΩ Base Resistor + Flyback Diode',
+        note: {
+          en: 'Sounds pulsed local flood alarm while ESP32 dispatches cloud TLS alert.',
+          ar: 'يطلق صافرة إنذار محلية متقطعة بالتوازي مع إرسال البلاغ السحابي المشفر.',
+        },
+      },
+      {
+        componentPin: '6V Solar + 3.2V LiFePO4 Power',
+        boardPin: 'VIN / 3V3 + Shared GND',
+        railOrSignal: '10 µA Sleep / 120 mA Wake Rail',
+        note: {
+          en: 'LiFePO4 safely tolerates 55°C+ Gulf outdoor heat; star-ground all sensor/divider returns.',
+          ar: 'بطارية LiFePO4 تتحمل حرارة الخليج (>55°C) مع توحيد خط GND لجميع العناصر.',
         },
       },
     ],
-    starterCode: `// Level 4: Wadi Flash-Flood Early Warning Node (Height + Rate-of-Rise + WDT)
-#include <esp_task_wdt.h>
+    starterCode: `// Level 4: Solar Wadi Flash-Flood & Tank Telemetry Node
+// Hardware: ESP32 + JSN-SR04T ECHO on GPIO18 via 1kΩ/2kΩ Divider (3.33V safe)
+// Features: Speed-of-sound v(T) compensation, cm/min surge detection, 10 µA Deep Sleep
+#include <Arduino.h>
+#include <esp_sleep.h>
 
-const int TRIG_PIN = 18, ECHO_PIN = 19, ALARM_PIN = 26; // ECHO via 1k/2k divider!
-const float BRIDGE_HEIGHT_CM = 300.0f;
-const float WARN_LEVEL_CM = 60.0f;
-const float CRIT_LEVEL_CM = 120.0f;
-const float SURGE_RATE_CM_PER_MIN = 5.0f;
+constexpr int TRIG_PIN   = 5;
+constexpr int ECHO_PIN   = 18;   // MUST pass through 1kΩ (series) / 2kΩ (to GND) -> 3.33V max!
+constexpr int STROBE_PIN = 25;
+constexpr int SIREN_PIN  = 26;
 
-float prevLevelCm = 0.0f;
-unsigned long prevSampleMs = 0;
+constexpr float MOUNT_HEIGHT_CM    = 300.0f; // 300 cm wadi bridge (200 cm rooftop tank)
+constexpr float CRITICAL_HEIGHT_CM = 150.0f;
+constexpr float SURGE_RATE_CM_MIN  = 10.0f;  // Flash-flood trigger threshold
+constexpr uint64_t SLEEP_SECONDS   = 300ULL; // Wake every 5 min (10 µA Deep Sleep)
 
-float readMedianWaterLevelCm() {
+RTC_DATA_ATTR float prevWaterHeightCm = -1.0f;
+RTC_DATA_ATTR uint32_t bootCount = 0;
+
+float speedOfSoundCmPerUs(float tempC) {
+  float speedMs = 331.3f + (0.606f * tempC);
+  return speedMs * 0.0001f; // m/s -> cm/µs
+}
+
+float readMedianAirGapCm(float tempC) {
   float samples[5];
+  float cCmUs = speedOfSoundCmPerUs(tempC);
   for (int i = 0; i < 5; i++) {
     digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);
     digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);
     digitalWrite(TRIG_PIN, LOW);
-    unsigned long us = pulseIn(ECHO_PIN, HIGH, 30000UL);
-    float gap = (us == 0) ? BRIDGE_HEIGHT_CM : (us * 0.0343f) / 2.0f;
-    samples[i] = constrain(BRIDGE_HEIGHT_CM - gap, 0.0f, BRIDGE_HEIGHT_CM);
+    unsigned long echoUs = pulseIn(ECHO_PIN, HIGH, 30000UL);
+    samples[i] = (echoUs == 0) ? MOUNT_HEIGHT_CM : (echoUs * cCmUs) / 2.0f;
     delay(65);
   }
-  // Simple sort for median (index 2) to reject splash outliers
   for (int i = 0; i < 4; i++)
     for (int j = i + 1; j < 5; j++)
-      if (samples[j] < samples[i]) { float tmp = samples[i]; samples[i] = samples[j]; samples[j] = tmp; }
+      if (samples[j] < samples[i]) { float t = samples[i]; samples[i] = samples[j]; samples[j] = t; }
   return samples[2];
 }
 
 void setup() {
   Serial.begin(115200);
-  pinMode(TRIG_PIN, OUTPUT); pinMode(ECHO_PIN, INPUT); pinMode(ALARM_PIN, OUTPUT);
-  esp_task_wdt_init(15, true); // 15-second hardware watchdog auto-recovery
-  esp_task_wdt_add(NULL);
-  prevSampleMs = millis();
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(STROBE_PIN, OUTPUT);
+  pinMode(SIREN_PIN, OUTPUT);
+  bootCount++;
+
+  float ambientTempC = 42.0f; // Replace with shaded GPIO4 DS18B20/DHT22 reading
+  float airGapCm = readMedianAirGapCm(ambientTempC);
+  float waterHeightCm = constrain(MOUNT_HEIGHT_CM - airGapCm, 0.0f, MOUNT_HEIGHT_CM);
+
+  float dtMinutes = SLEEP_SECONDS / 60.0f;
+  float rateCmPerMin = (prevWaterHeightCm < 0.0f) ? 0.0f : (waterHeightCm - prevWaterHeightCm) / dtMinutes;
+  prevWaterHeightCm = waterHeightCm;
+
+  bool flashFloodAlert = (rateCmPerMin >= SURGE_RATE_CM_MIN) || (waterHeightCm >= CRITICAL_HEIGHT_CM);
+  if (flashFloodAlert) {
+    digitalWrite(STROBE_PIN, HIGH);
+    tone(SIREN_PIN, 2400, 1500);
+    Serial.printf("{\"alert\":\"FLASH_FLOOD_ALERT\",\"h_cm\":%.1f,\"rate\":%.1f,\"v_ms\":%.2f}\\n",
+                  waterHeightCm, rateCmPerMin, 331.3f + 0.606f * ambientTempC);
+  } else {
+    Serial.printf("{\"alert\":\"NORMAL\",\"boot\":%u,\"h_cm\":%.1f,\"rate\":%.1f}\\n",
+                  bootCount, waterHeightCm, rateCmPerMin);
+  }
+
+  Serial.flush();
+  esp_sleep_enable_timer_wakeup(SLEEP_SECONDS * 1000000ULL);
+  esp_deep_sleep_start(); // Drops to ~10 µA between telemetry bursts
 }
 
-void loop() {
-  esp_task_wdt_reset();
-  float levelCm = readMedianWaterLevelCm();
-  float dtMin = max(0.05f, (millis() - prevSampleMs) / 60000.0f);
-  float rateCmPerMin = (levelCm - prevLevelCm) / dtMin;
-
-  bool critical = (levelCm >= CRIT_LEVEL_CM) || (rateCmPerMin >= SURGE_RATE_CM_PER_MIN);
-  digitalWrite(ALARM_PIN, critical ? HIGH : LOW);
-
-  Serial.printf("Water=%.1fcm | Rate=%.1fcm/min | Status=%s\\n",
-                levelCm, rateCmPerMin, critical ? "CRITICAL_FLOOD" : (levelCm >= WARN_LEVEL_CM ? "WATCH" : "DRY"));
-  prevLevelCm = levelCm;
-  prevSampleMs = millis();
-  delay(5000);
-}`,
+void loop() {}`,
     realityChecks: [
       {
-        en: 'Turbulent flood water creates single-ping spikes — always apply a 5-sample median filter before firing public alarms.',
-        ar: 'تُحدث أمواج السيل قراءات شاذة؛ طبّق دائماً مرشح الوسيط (Median) لـ 5 عينات قبل إطلاق الإنذار.',
+        en: 'Never connect a 5V ultrasonic ECHO pin directly to ESP32 GPIO18 — always wire a 1kΩ / 2kΩ voltage divider (V_out = 5 × 2/3 = 3.33V) with shared GND.',
+        ar: 'لا توصل طرف ECHO ذي 5V مباشرةً إلى GPIO18 في ESP32 — استخدم دائماً مقسم جهد 1kΩ/2kΩ لخفض الجهد إلى 3.33V مع GND مشترك.',
       },
       {
-        en: 'Enable the ESP32 hardware Watchdog Timer (esp_task_wdt) so a frozen network call automatically reboots the field node.',
-        ar: 'فعّل مؤقت Watchdog العتادي ليعيد تشغيل العقدة تلقائياً إذا تجمد الاتصال بالشبكة.',
+        en: 'At 45°C Gulf desert heat, sound travels at 358.6 m/s (+4.5% faster than 343 m/s at 20°C); without v(T) compensation, a 180 cm gap drifts by ~8 cm.',
+        ar: 'عند حرارة الخليج 45°C تصل سرعة الصوت إلى 358.6 m/s (أسرع بـ 4.5% من 343 m/s)، وبدون تعويض v(T) يظهر خطأ ~8 cm في القياس.',
       },
       {
-        en: 'Authenticate every emergency MQTT/HTTP payload with TLS + per-device tokens (OWASP IoT) to prevent spoofed flood alerts.',
-        ar: 'وثّق كل رسالة إنذار بتشفير TLS ومفتاح جهاز فريد (OWASP IoT) لمنع البلاغات المزيفة.',
+        en: 'Store previous water height in RTC_DATA_ATTR before calling esp_deep_sleep_start() (10 µA) so rate-of-rise (cm/min) persists across 5-minute sleep cycles (27.7 days on 2000 mAh LiFePO4).',
+        ar: 'احفظ المنسوب السابق داخل RTC_DATA_ATTR قبل استدعاء esp_deep_sleep_start() (10 µA) لحساب معدل الارتفاع (cm/min) وتحقيق 27.7 يوماً من التشغيل الذاتي.',
       },
     ],
     rubric: [
@@ -1131,32 +1219,32 @@ void loop() {
         level: 1,
         label: { en: '1 · Emerging', ar: '1 · مبتدئ' },
         criteria: {
-          en: 'Reads single ultrasonic ping without median filtering or rate-of-rise calculation.',
-          ar: 'يعتمد على قراءة واحدة دون مرشح وسيط أو حساب معدل ارتفاع المياه.',
+          en: 'Reads single ultrasonic ping with hardcoded 343 m/s and always-on loop() draining battery in <1 day.',
+          ar: 'يقرأ نبضة واحدة بسرعة صوت ثابتة 343 m/s وتشغيل مستمر يستنزف البطارية في أقل من يوم.',
         },
       },
       {
         level: 2,
         label: { en: '2 · Developing', ar: '2 · متطور' },
         criteria: {
-          en: 'Detects static flood depth safely via 1kΩ/2kΩ divider, but misses fast surge events.',
-          ar: 'يكتشف المنسوب الثابت بمقسم 1kΩ/2kΩ لكن دون رصد التسارع المفاجئ.',
+          en: 'Includes 1kΩ/2kΩ Echo divider on GPIO18 and static height alert, but omits rate-of-rise or v(T) compensation.',
+          ar: 'يطبّق مقسم 1kΩ/2kΩ على GPIO18 وتنبيه المنسوب الثابت لكن دون تعويض الحرارة أو معدل الارتفاع.',
         },
       },
       {
         level: 3,
         label: { en: '3 · Proficient', ar: '3 · متقن' },
         criteria: {
-          en: '5-sample median filter, rate-of-rise surge logic, 3.3V ECHO protection, and Watchdog Timer.',
-          ar: 'مرشح وسيط لـ 5 عينات، ومنطق تسارع الارتفاع، وحماية ECHO، ومؤقت Watchdog.',
+          en: 'Verified 3.33V Echo divider, v(T) temperature compensation, 10 µA Deep Sleep with RTC_DATA_ATTR, and >= 10 cm/min surge trigger.',
+          ar: 'مقسم جهد 3.33V موثق، وتعويض v(T)، ونوم عميق 10 µA مع RTC_DATA_ATTR، وإنذار تسارع ≥ 10 cm/min.',
         },
       },
       {
         level: 4,
         label: { en: '4 · Exemplary', ar: '4 · متميز' },
         criteria: {
-          en: 'Complete signed/TLS IoT telemetry alert pipeline passing all 8 OWASP IoT Security Checklist items.',
-          ar: 'منظومة تنبيه IoT مشفرة وموثّقة تجتاز جميع بنود قائمة أمان OWASP IoT الثمانية.',
+          en: 'Complete battery-budget proof (27.7 days), 8-point circuit verification, dual strobe/piezo + TLS cloud alert, and capstone technical defense.',
+          ar: 'إثبات ميزانية البطارية الكاملة (27.7 يوماً)، وفحص الدائرة ذي 8 بنود، وإنذار مزدوج وبلاغ TLS مع عرض هندسي ختامي متقن.',
         },
       },
     ],

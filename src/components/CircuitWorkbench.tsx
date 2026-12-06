@@ -180,8 +180,9 @@ export const CircuitWorkbench: React.FC<CircuitWorkbenchProps> = ({
 
         {/* Interactive SVG Circuit Schematic */}
         <svg
+          direction="ltr"
           viewBox="0 0 680 250"
-          className={`w-full ${compact ? 'h-48' : 'h-60 sm:h-64'}`}
+          className={`w-full [direction:ltr] ${compact ? 'h-48' : 'h-60 sm:h-64'}`}
           role="img"
           aria-label={`Live Arduino Uno circuit: LDR voltage ${metrics.dividerVoltage}V, ADC ${metrics.adcValue}, PWM ${metrics.pwmValue}, LED state ${metrics.lampState}`}
         >

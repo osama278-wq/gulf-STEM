@@ -9,12 +9,14 @@ interface MyPathViewProps {
   lang: Language;
   state: StudioState;
   onNavigate: (nav: NavSection) => void;
+  onLaunchLab: (moduleId: 'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi') => void;
 }
 
 export const MyPathView: React.FC<MyPathViewProps> = ({
   lang,
   state,
   onNavigate,
+  onLaunchLab,
 }) => {
   const [selectedLevel, setSelectedLevel] = useState<1 | 2 | 3 | 4>(1);
 
@@ -335,7 +337,19 @@ export const MyPathView: React.FC<MyPathViewProps> = ({
                     {isInteractive ? (
                       <button
                         type="button"
-                        onClick={() => onNavigate('lab')}
+                        onClick={() =>
+                          onLaunchLab(
+                            lesson.id === 'L4-01'
+                              ? 'falaj'
+                              : lesson.id === 'L4-02'
+                              ? 'solar'
+                              : lesson.id === 'L4-03'
+                              ? 'hvac'
+                              : lesson.id === 'L4-04'
+                              ? 'wadi'
+                              : 'lamp',
+                          )
+                        }
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-slate-950 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
                       >
                         <Cpu className="w-4 h-4" aria-hidden="true" />

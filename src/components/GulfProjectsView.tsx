@@ -28,7 +28,7 @@ interface GulfProjectsViewProps {
   lang: Language;
   bookmarkedIds: string[];
   onToggleBookmark: (projectId: string) => void;
-  onLaunchLab: () => void;
+  onLaunchLab: (moduleId?: 'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi') => void;
   onOpenMentor: (ctx: MentorContext) => void;
 }
 
@@ -397,7 +397,19 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                     {project.linkedLessonId && (
                       <button
                         type="button"
-                        onClick={onLaunchLab}
+                        onClick={() =>
+                          onLaunchLab(
+                            project.linkedLessonId === 'L4-01'
+                              ? 'falaj'
+                              : project.linkedLessonId === 'L4-02'
+                              ? 'solar'
+                              : project.linkedLessonId === 'L4-03'
+                              ? 'hvac'
+                              : project.linkedLessonId === 'L4-04'
+                              ? 'wadi'
+                              : 'lamp',
+                          )
+                        }
                         className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline whitespace-nowrap"
                       >
                         <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -775,8 +787,18 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => {
+                      const mod =
+                        activeProject.linkedLessonId === 'L4-01'
+                          ? 'falaj'
+                          : activeProject.linkedLessonId === 'L4-02'
+                          ? 'solar'
+                          : activeProject.linkedLessonId === 'L4-03'
+                          ? 'hvac'
+                          : activeProject.linkedLessonId === 'L4-04'
+                          ? 'wadi'
+                          : 'lamp';
                       setActiveProject(null);
-                      onLaunchLab();
+                      onLaunchLab(mod);
                     }}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-teal-600 dark:border-teal-400 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 text-xs sm:text-sm font-semibold whitespace-nowrap"
                   >

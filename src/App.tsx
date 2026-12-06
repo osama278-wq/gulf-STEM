@@ -20,7 +20,10 @@ import type {
 export default function App() {
   const [lang, setLang] = useState<Language>('en');
   const [theme, setTheme] = useState<Theme>('light');
-  const [activeNav, setActiveNav] = useState<NavSection>('path');
+  const [activeNav, setActiveNav] = useState<NavSection>('lab');
+  const [activeLabModule, setActiveLabModule] = useState<
+    'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi'
+  >('wadi');
   const [referenceDrawerOpen, setReferenceDrawerOpen] = useState(false);
   const [mentorContext, setMentorContext] = useState<MentorContext | null>(null);
 
@@ -204,6 +207,10 @@ export default function App() {
                 lang={lang}
                 state={studioState}
                 onNavigate={setActiveNav}
+                onLaunchLab={(moduleId) => {
+                  setActiveLabModule(moduleId);
+                  setActiveNav('lab');
+                }}
               />
             )}
 
@@ -211,6 +218,8 @@ export default function App() {
               <InteractiveLabView
                 lang={lang}
                 state={studioState}
+                activeLabModule={activeLabModule}
+                onSelectLabModule={setActiveLabModule}
                 onOpenReference={() => setReferenceDrawerOpen(true)}
                 onOpenMentor={(ctx) => setMentorContext(ctx)}
                 onSubmitPredict={handleSubmitPredict}
@@ -218,6 +227,7 @@ export default function App() {
                 onVerifyModify={handleVerifyModify}
                 onSaveNotebook={handleSaveNotebook}
                 onResetLesson={handleResetLesson}
+                onToggleSecurityItem={handleToggleSecurityItem}
                 onGoToPortfolio={() => setActiveNav('portfolio')}
               />
             )}
@@ -227,7 +237,10 @@ export default function App() {
                 lang={lang}
                 bookmarkedIds={studioState.bookmarkedProjectIds}
                 onToggleBookmark={handleToggleBookmark}
-                onLaunchLab={() => setActiveNav('lab')}
+                onLaunchLab={(moduleId) => {
+                  setActiveLabModule(moduleId ?? 'lamp');
+                  setActiveNav('lab');
+                }}
                 onOpenMentor={(ctx) => setMentorContext(ctx)}
               />
             )}
