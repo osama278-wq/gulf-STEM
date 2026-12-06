@@ -28,17 +28,21 @@ export const FLAGSHIP_IRRIGATION_META = {
     ar: 'المركز الثاني — المسابقة العربية للأنظمة المدمجة 2024',
   },
   title: {
-    en: 'Award-Winning Smart Auto-Irrigation System',
-    ar: 'نظام الري الذكي التلقائي الحائز على جائزة',
+    en: 'Award-Winning Smart Auto-Irrigation & Falaj Controller',
+    ar: 'نظام الري الذكي التلقائي ومتحكم الفلج الحائز على جائزة',
+  },
+  awardNote: {
+    en: 'Modelled on the Python-controlled, Arduino-powered irrigation system whose student team Eng. Osama supervised to 2nd Place at the Arab Embedded Systems Competition 2024.',
+    ar: 'مستوحى من نظام الري المتحكَّم به عبر Python والمبني على Arduino، الذي أشرف م. أسامة على فريقه الطلابي حتى نال المركز الثاني في المسابقة العربية للأنظمة المدمجة 2024.',
   },
   tagline: {
-    en: 'Arduino + Capacitive Soil Moisture & DHT22 + Relay Pump Control + Python Telemetry — water conservation engineered for Gulf agriculture.',
-    ar: 'Arduino مع مجس رطوبة التربة السعوي و DHT22 والتحكم بالمضخة عبر المرحّل ولوحة قياس عن بُعد بلغة Python — هندسة ترشيد المياه للزراعة الخليجية.',
+    en: 'Arduino/ESP32 + Capacitive Soil Moisture & DHT22 + Relay Pump Control + Python Telemetry — precision drip irrigation that cuts evaporation losses on Gulf farms and falaj-fed gardens.',
+    ar: 'Arduino/ESP32 مع مجس رطوبة التربة السعوي و DHT22 والتحكم بالمضخة عبر المرحّل وقياس عن بُعد بلغة Python — ري بالتنقيط دقيق يقلل فاقد التبخر في مزارع الخليج والحدائق المروية بالأفلاج.',
   },
   gradeBand: 'Grades 10–12',
   gradeBandAr: 'الصفوف 10–12',
   durationHours: 16,
-  platform: 'Arduino Uno R3 · 5V + Python 3 (pyserial)',
+  platform: 'Arduino Uno R3 · 5V (ESP32 GPIO34 variant) + Python 3 (pyserial)',
   drivingQuestion: {
     en: 'How can a farm or school garden in Oman irrigate only when the root zone actually needs water — and prove, with data, how many litres were saved?',
     ar: 'كيف يمكن لمزرعة أو حديقة مدرسية في عُمان أن تروي فقط عندما تحتاج منطقة الجذور فعلاً إلى الماء — وأن تُثبت بالبيانات كم لتراً تم توفيره؟',
@@ -161,6 +165,15 @@ export const FLAGSHIP_PINOUT: WiringRow[] = [
     note: {
       en: 'Fail-safe: a broken wire reads HIGH = "empty", so the pump can never dry-run.',
       ar: 'تصميم آمن عند العطل: انقطاع السلك يُقرأ HIGH أي "فارغ"، فلا تعمل المضخة جافة أبداً.',
+    },
+  },
+  {
+    componentPin: 'ESP32 variant: Soil AOUT',
+    boardPin: 'GPIO34 (ADC1_CH6)',
+    railOrSignal: '3V3 supply · 12-bit 0–4095',
+    note: {
+      en: 'For the Wi-Fi (ESP32) upgrade, power the sensor from 3V3, wire AOUT to GPIO34 (ADC1 — works with Wi-Fi on), re-measure DRY/WET on the 0–4095 scale, and drive a 3.3V-trigger relay.',
+      ar: 'في ترقية Wi-Fi (ESP32): غذِّ المجس من 3V3 ووصّل AOUT بـ GPIO34 (ADC1 — يعمل مع Wi-Fi)، وأعد قياس الجاف/الرطب على مقياس 0–4095، واستخدم مرحّلاً يعمل بـ 3.3V.',
     },
   },
   {
@@ -376,7 +389,7 @@ void loop() {
 export const FLAGSHIP_PYTHON = `#!/usr/bin/env python3
 """
 Smart Auto-Irrigation — Desktop Telemetry Controller (Gulf Edition)
-2nd Place · Arab Embedded Systems Competition 2024 · Osama Al-Sharif STEM Academy
+Flagship case study (2nd Place · Arab Embedded Systems Competition 2024) · Arab Gulf STEM Lab
 
 Install:  pip install pyserial
 Run:      python irrigation_controller.py            (auto-detects the Uno)

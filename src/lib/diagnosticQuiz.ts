@@ -57,6 +57,21 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
     correctOptionId: 'b',
   },
   {
+    id: 'dq-power',
+    trackWeight: 2,
+    prompt: {
+      en: 'Your Arduino Uno keeps resetting every time an SG90 servo or a DC pump starts moving. What is the engineering fix?',
+      ar: 'تعيد لوحة Arduino Uno التشغيل في كل مرة يبدأ فيها محرك SG90 أو مضخة بالحركة. ما الحل الهندسي الصحيح؟',
+    },
+    codeOrFormula: 'I_stall(SG90) ≈ 0.7 A  >  safe budget of the Uno 5V pin',
+    options: [
+      { id: 'a', label: { en: 'Add a longer delay() after servo.write().', ar: 'إضافة delay() أطول بعد servo.write().' } },
+      { id: 'b', label: { en: 'Power the actuator from a separate 5–6V supply, share GND, and add a bulk capacitor.', ar: 'تغذية المشغّل من مصدر 5–6V منفصل مع ربط GND مشترك وإضافة مكثف.' } },
+      { id: 'c', label: { en: 'Move the servo power wire to the 3V3 pin.', ar: 'نقل سلك تغذية السيرفو إلى منفذ 3V3.' } },
+    ],
+    correctOptionId: 'b',
+  },
+  {
     id: 'dq-esp32',
     trackWeight: 3,
     prompt: {
@@ -89,7 +104,7 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
 ];
 
 /**
- * Evaluates a student's 4-question quick-start diagnostic and recommends
+ * Evaluates a student's 5-question quick-start diagnostic and recommends
  * the optimal starting track (1–4) and interactive PRIMM lab module.
  */
 export function evaluateDiagnosticPlacement(
@@ -104,8 +119,8 @@ export function evaluateDiagnosticPlacement(
       recommendedTrack: 1,
       recommendedLabModule: 'lamp',
       headline: {
-        en: 'Complete all 4 questions to calculate your track placement',
-        ar: 'أجب عن الأسئلة الأربعة لحساب مسارك التعليمي الأنسب',
+        en: 'Complete all 5 questions to calculate your track placement',
+        ar: 'أجب عن الأسئلة الخمسة لحساب مسارك التعليمي الأنسب',
       },
       rationale: {
         en: 'Select one engineering answer per question to unlock your personalized track recommendation.',
@@ -186,8 +201,8 @@ export function evaluateDiagnosticPlacement(
       ar: 'البداية الموصى بها: المسار 4 — مشاريع التخرج الخليجية والطباعة ثلاثية الأبعاد والذكاء الطرفي',
     },
     rationale: {
-      en: '4/4 mastery! Jump directly into Grade 12 Gulf Applied Capstones featuring 3D-printed enclosures, OpenCV/TinyML concepts, 10 µA Deep Sleep, and field-grade engineering rubrics.',
-      ar: 'إتقان كامل 4/4! انطلق مباشرة إلى مشاريع التخرج الخليجية مع الطباعة ثلاثية الأبعاد ومفاهيم OpenCV/TinyML والنوم العميق 10 µA.',
+      en: 'Strong mastery! Jump directly into Grade 12 Gulf Applied Capstones featuring 3D-printed enclosures, OpenCV/TinyML concepts, 10 µA Deep Sleep, and field-grade engineering rubrics.',
+      ar: 'إتقان متقدم! انطلق مباشرة إلى مشاريع التخرج الخليجية مع الطباعة ثلاثية الأبعاد ومفاهيم OpenCV/TinyML والنوم العميق 10 µA.',
     },
   };
 }

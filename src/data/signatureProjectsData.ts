@@ -31,7 +31,7 @@ function rubric(
 const GRADE_BAND = 'Grades 10–12';
 
 /* ------------------------------------------------------------------ */
-/* 1 · FLAGSHIP — Award-Winning Smart Auto-Irrigation System           */
+/* 1 · FLAGSHIP — Smart Auto-Irrigation & Falaj Controller            */
 /* ------------------------------------------------------------------ */
 const flagshipIrrigation: GulfProject = {
   id: FLAGSHIP_IRRIGATION_META.id,
@@ -48,8 +48,8 @@ const flagshipIrrigation: GulfProject = {
   },
   gulfProblem: FLAGSHIP_IRRIGATION_META.gulfChallenge,
   summary: {
-    en: 'Competition-winning closed-loop irrigation: a calibrated capacitive soil sensor and DHT22 drive an isolated relay pump with hysteresis, heat lockout and dry-run protection, while a Python pyserial controller logs every litre to CSV.',
-    ar: 'نظام ري ذو حلقة مغلقة فائز في المسابقات: مجس رطوبة سعوي معاير و DHT22 يتحكمان بمضخة معزولة عبر مرحّل مع تخلف ومنع الري وقت الحر وحماية من التشغيل الجاف، بينما يسجّل متحكم Python كل لتر في ملف CSV.',
+    en: 'Flagship case study of the 2024 runner-up design: a calibrated capacitive soil sensor and DHT22 drive an isolated relay pump with hysteresis, heat lockout and dry-run protection, while a Python pyserial controller logs every litre to CSV.',
+    ar: 'دراسة الحالة الرئيسية لتصميم المركز الثاني 2024: مجس رطوبة سعوي معاير و DHT22 يتحكمان بمضخة معزولة عبر مرحّل مع تخلف ومنع الري وقت الحر وحماية من التشغيل الجاف، بينما يسجّل متحكم Python كل لتر في ملف CSV.',
   },
   platform: FLAGSHIP_IRRIGATION_META.platform,
   voltage: '5V Logic · Isolated 5V Pump Loop (Relay)',
@@ -100,11 +100,11 @@ const solarTracker: GulfProject = {
     ar: 'خسائر الغبار وزاوية الشمس في ألواح الأسطح الخليجية',
   },
   gulfProblem: {
-    en: 'Rooftop PV in Oman and the wider Gulf loses output twice: dust settles after every shamal, and fixed panels face the sun squarely for only part of the day. Students build one controller that steers a panel toward the brightest sky with dual LDRs and dry-wipes it only when measured yield drops below what the sunlight should deliver.',
-    ar: 'تخسر الألواح الشمسية على الأسطح في عُمان والخليج مرتين: يتراكم الغبار بعد كل رياح شمال، والألواح الثابتة لا تواجه الشمس مباشرة إلا جزءاً من اليوم. يبني الطلاب متحكماً واحداً يوجّه اللوح نحو الجهة الأكثر سطوعاً بـ LDR مزدوج، ويمسحه جافاً فقط عندما ينخفض الإنتاج المقاس عمّا يجب أن تعطيه أشعة الشمس.',
+    en: 'Rooftop PV in Oman and the wider Gulf loses output twice: Arabian Peninsula dust storms cut efficiency by roughly 15–30%, and fixed panels face the sun squarely for only part of the day. Students build one controller that steers a panel toward the brightest sky with dual LDRs and dry-wipes it only when measured yield drops below what the sunlight should deliver.',
+    ar: 'تخسر الألواح الشمسية على الأسطح في عُمان والخليج مرتين: تخفض العواصف الترابية في شبه الجزيرة العربية الكفاءة بنحو 15–30%، والألواح الثابتة لا تواجه الشمس مباشرة إلا جزءاً من اليوم. يبني الطلاب متحكماً واحداً يوجّه اللوح نحو الجهة الأكثر سطوعاً بـ LDR مزدوج، ويمسحه جافاً فقط عندما ينخفض الإنتاج المقاس عمّا يجب أن تعطيه أشعة الشمس.',
   },
   summary: {
-    en: 'ESP32 reads East/West LDRs on ADC1 to servo-track the sun (SG90 tilt, LEDC 50 Hz), compares panel voltage against an irradiance proxy to compute a soiling index, and runs an L298N wiper pass between limit switches only in daylight.',
+    en: 'ESP32 reads East/West LDRs on ADC1 to servo-track the sun (SG90 tilt, LEDC 50 Hz), compares panel voltage against an irradiance proxy to compute a Soiling Attenuation Ratio, and runs an L298N dry-wiper pass (no scarce freshwater) between limit switches only in daylight.',
     ar: 'يقرأ ESP32 حساسَي LDR شرقي وغربي على ADC1 لتتبّع الشمس بمحرك SG90 (إشارة LEDC بتردد 50 Hz)، ويقارن جهد اللوح بمؤشر الإشعاع لحساب مؤشر التغبّر، ويشغّل مسّاحة L298N بين مفتاحي النهاية نهاراً فقط.',
   },
   platform: 'ESP32-WROOM-32E · ADC1 + LEDC Servo + L298N',
@@ -220,7 +220,7 @@ void loop() {
 };
 
 /* ------------------------------------------------------------------ */
-/* 3 · Smart Classroom HVAC & Occupancy Optimizer                      */
+/* 3 · Zero-Waste Smart Classroom HVAC & Occupancy Optimizer          */
 /* ------------------------------------------------------------------ */
 const hvacOptimizer: GulfProject = {
   id: 'sig-hvac-occupancy',
@@ -230,31 +230,31 @@ const hvacOptimizer: GulfProject = {
   gradeBand: GRADE_BAND,
   linkedLessonId: 'L4-03',
   title: {
-    en: 'Smart Classroom HVAC & Occupancy Optimizer',
-    ar: 'محسّن التكييف الذكي للفصل حسب الإشغال',
+    en: 'Zero-Waste Smart Classroom HVAC & Occupancy Optimizer',
+    ar: 'محسّن التكييف الذكي للفصل حسب الإشغال (صفر هدر)',
   },
   gulfContext: {
-    en: 'Air-conditioning dominates Gulf building energy use',
-    ar: 'التكييف يهيمن على استهلاك الطاقة في مباني الخليج',
+    en: 'AC is 60–70% of summer electricity load in Gulf schools',
+    ar: 'التكييف يمثل 60–70% من أحمال الكهرباء صيفاً في مدارس الخليج',
   },
   gulfProblem: {
-    en: 'In Gulf schools the AC often runs at full setpoint in empty rooms, during breaks, and with windows propped open. An occupancy-aware controller relaxes the setpoint when nobody is present and cuts cooling when a window is open — without making occupied lessons uncomfortable.',
-    ar: 'في مدارس الخليج يعمل المكيّف غالباً بكامل طاقته في فصول فارغة وأثناء الاستراحات ومع نوافذ مفتوحة. متحكم يراعي الإشغال يرفع نقطة الضبط عند غياب الطلاب ويوقف التبريد عند فتح نافذة — دون الإضرار براحة الحصص.',
+    en: 'Air-conditioning makes up roughly 60–70% of the summer electricity load in Gulf schools, yet it often runs at full setpoint in empty rooms, during breaks, and with the classroom door propped open. An occupancy-aware controller relaxes the setpoint 2 minutes after the room empties and pauses cooling when the door stays open — without making occupied lessons uncomfortable.',
+    ar: 'يمثل التكييف نحو 60–70% من أحمال الكهرباء صيفاً في مدارس الخليج، ومع ذلك يعمل غالباً بكامل طاقته في فصول فارغة وأثناء الاستراحات ومع بقاء باب الفصل مفتوحاً. متحكم يراعي الإشغال يرفع نقطة الضبط بعد دقيقتين من خلو الفصل ويوقف التبريد مؤقتاً عند بقاء الباب مفتوحاً — دون الإضرار براحة الحصص.',
   },
   summary: {
-    en: 'ESP32 fuses DHT22 heat index, PIR occupancy (10-minute vacancy timer) and a reed-switch window sensor to choose COMFORT 24 °C / SETBACK 27 °C / OFF, drives a 3.3V-compatible relay with hysteresis, and shows live status on an SSD1306 OLED.',
-    ar: 'يدمج ESP32 مؤشر الحرارة من DHT22 والإشغال من PIR (مؤقت شغور 10 دقائق) ومفتاح القصب للنافذة لاختيار وضع الراحة 24 °C أو التوفير 27 °C أو الإيقاف، ويشغّل مرحّلاً متوافقاً مع 3.3V مع تخلف، ويعرض الحالة على شاشة OLED.',
+    en: 'ESP32 fuses DHT22 heat index, HC-SR501 PIR occupancy and a magnetic door reed switch with a non-blocking 2-minute millis() setback timer, switching between COMFORT 24 °C / SETBACK 27 °C / DOOR-OPEN pause, and shows live status plus estimated energy saved on an SSD1306 OLED.',
+    ar: 'يدمج ESP32 مؤشر الحرارة من DHT22 والإشغال من PIR طراز HC-SR501 ومفتاح الباب المغناطيسي مع مؤقت توفير غير حاجز مدته دقيقتان عبر millis()، ويتنقل بين وضع الراحة 24 °C والتوفير 27 °C وإيقاف الباب المفتوح، ويعرض الحالة والطاقة الموفّرة المقدّرة على شاشة OLED.',
   },
-  platform: 'ESP32-WROOM-32E · DHT22 + PIR + Reed + OLED 0x3C',
+  platform: 'ESP32-WROOM-32E · DHT22 + PIR + Door Reed + OLED 0x3C',
   voltage: '3.3V Logic · PIR/relay on 5V with 3.3V-safe signals',
   durationHours: 10,
   imageUrl: '/src/assets/images/gulf_smart_cooling_1796537283496.jpg',
-  schematicBadge: 'DHT 4 · PIR 27 · REED 13 · RELAY 26 · I2C 21/22',
+  schematicBadge: 'DHT 4 · PIR 27 · DOOR 13 · RELAY 26 · I2C 21/22',
   bom: [
     'ESP32-WROOM-32E DevKit',
     'DHT22 / AM2302 (10kΩ pull-up to 3V3)',
     'HC-SR501 PIR (5V supply, 3.3V output)',
-    'Magnetic reed switch + magnet on the window frame',
+    'Magnetic door reed switch + magnet on the door frame',
     '0.96" SSD1306 OLED, I2C 0x3C',
     '3.3V-trigger relay module (or 5V module via 2N2222 + 1kΩ)',
     '12V DC fan / "AC-enable" indicator lamp as the safe classroom load',
@@ -262,33 +262,35 @@ const hvacOptimizer: GulfProject = {
   wiringTable: [
     { componentPin: 'DHT22 DATA', boardPin: 'GPIO4', railOrSignal: '3V3 · 10kΩ pull-up', note: { en: 'Power the DHT22 from 3V3 so its data line never exceeds 3.3V.', ar: 'غذِّ DHT22 من 3V3 حتى لا يتجاوز خط البيانات 3.3V.' } },
     { componentPin: 'PIR OUT', boardPin: 'GPIO27', railOrSignal: 'HC-SR501 OUT = 3.3V', note: { en: 'Module VCC is 5V but its output is 3.3V — safe. Set the jumper to "H" (retrigger).', ar: 'يتغذى المستشعر بـ 5V لكن خرجه 3.3V — آمن. اضبط الجسر على "H" لإعادة التشغيل.' } },
-    { componentPin: 'Reed switch', boardPin: 'GPIO13 ↔ GND', railOrSignal: 'INPUT_PULLUP · LOW = closed', note: { en: 'Window closed = magnet near = LOW. Open window or cut wire = HIGH → cooling off.', ar: 'نافذة مغلقة = مغناطيس قريب = LOW. فتح النافذة أو قطع السلك = HIGH → إيقاف التبريد.' } },
+    { componentPin: 'Door reed switch', boardPin: 'GPIO13 ↔ GND', railOrSignal: 'INPUT_PULLUP · LOW = closed', note: { en: 'Door closed = magnet near = LOW. Door open or cut wire = HIGH → cooling pauses after a 30 s grace.', ar: 'باب مغلق = مغناطيس قريب = LOW. فتح الباب أو قطع السلك = HIGH → يتوقف التبريد بعد مهلة 30 ثانية.' } },
     { componentPin: 'OLED SDA / SCL', boardPin: 'GPIO21 / GPIO22', railOrSignal: 'I2C 400 kHz · 3V3', note: { en: 'Run an I2C scanner first; some modules are 0x3D.', ar: 'شغّل ماسح I2C أولاً؛ بعض الشاشات عنوانها 0x3D.' } },
     { componentPin: 'Relay IN', boardPin: 'GPIO26', railOrSignal: 'ACTIVE-HIGH (3.3V module)', note: { en: '5V active-LOW modules may never fully switch OFF from a 3.3V pin — use a 3.3V module or a transistor.', ar: 'وحدات 5V منخفضة التفعيل قد لا تنطفئ تماماً من منفذ 3.3V — استخدم وحدة 3.3V أو ترانزستور.' } },
   ],
-  starterCode: `// Signature Series · Smart Classroom HVAC & Occupancy Optimizer (ESP32)
+  starterCode: `// Signature Series · Zero-Waste Smart Classroom HVAC & Occupancy Optimizer (ESP32)
 #include <DHT.h>
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 
-const int PIN_DHT = 4, PIN_PIR = 27, PIN_REED = 13, PIN_RELAY = 26;
+const int PIN_DHT = 4, PIN_PIR = 27, PIN_DOOR = 13, PIN_RELAY = 26;
 const float COMFORT_C = 24.0, SETBACK_C = 27.0, BAND_C = 0.8;
-const unsigned long VACANT_AFTER_MS = 10UL * 60UL * 1000UL;
-const unsigned long WINDOW_GRACE_MS = 30000;
+const unsigned long SETBACK_AFTER_MS = 120000UL;   // non-blocking 2-minute setback timer
+const unsigned long DOOR_GRACE_MS    = 30000UL;    // short door openings are OK
+const float AC_KW = 2.5;                           // nameplate of the classroom split unit
 
 DHT dht(PIN_DHT, DHT22);
 Adafruit_SSD1306 oled(128, 64, &Wire, -1);
 
 float tempC = NAN, rh = NAN, heatIdx = NAN;
 bool cooling = false;
-unsigned long lastMotion = 0, windowOpenedAt = 0, lastDht = 0, lastUi = 0;
+unsigned long lastMotion = 0, doorOpenedAt = 0, lastDht = 0, lastUi = 0, lastTick = 0;
+unsigned long savedMs = 0;                         // time the AC was held off by the optimizer
 const char* mode = "BOOT";
 
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_PIR, INPUT);
-  pinMode(PIN_REED, INPUT_PULLUP);
+  pinMode(PIN_DOOR, INPUT_PULLUP);
   pinMode(PIN_RELAY, OUTPUT);
   digitalWrite(PIN_RELAY, LOW);
   dht.begin();
@@ -298,12 +300,12 @@ void setup() {
 void loop() {
   unsigned long now = millis();
   if (digitalRead(PIN_PIR) == HIGH) lastMotion = now;
-  bool occupied = (lastMotion != 0) && (now - lastMotion < VACANT_AFTER_MS);
+  bool occupied = (lastMotion != 0) && (now - lastMotion < SETBACK_AFTER_MS);
 
-  bool windowOpen = digitalRead(PIN_REED) == HIGH;
-  if (!windowOpen) windowOpenedAt = 0;
-  else if (windowOpenedAt == 0) windowOpenedAt = now;
-  bool windowLock = windowOpen && (now - windowOpenedAt > WINDOW_GRACE_MS);
+  bool doorOpen = digitalRead(PIN_DOOR) == HIGH;
+  if (!doorOpen) doorOpenedAt = 0;
+  else if (doorOpenedAt == 0) doorOpenedAt = now;
+  bool doorLock = doorOpen && (now - doorOpenedAt > DOOR_GRACE_MS);
 
   if (now - lastDht >= 2500) {
     lastDht = now;
@@ -312,8 +314,9 @@ void loop() {
   }
 
   float setpoint = occupied ? COMFORT_C : SETBACK_C;
-  if (windowLock)        { cooling = false; mode = "WINDOW OPEN"; }
-  else if (isnan(tempC)) { mode = "SENSOR?"; }               // hold last state
+  bool wouldCoolAtComfort = !isnan(tempC) && tempC > COMFORT_C;
+  if (doorLock)          { cooling = false; mode = "DOOR OPEN"; }
+  else if (isnan(tempC)) { mode = "SENSOR?"; }                 // hold last state
   else {
     if (!cooling && tempC > setpoint + BAND_C) cooling = true;
     if (cooling && tempC < setpoint - BAND_C)  cooling = false;
@@ -321,42 +324,49 @@ void loop() {
   }
   digitalWrite(PIN_RELAY, cooling ? HIGH : LOW);
 
+  // Energy-savings estimate: time the AC is OFF only because of the optimizer
+  if (now - lastTick >= 1000) {
+    if (!cooling && wouldCoolAtComfort) savedMs += now - lastTick;
+    lastTick = now;
+  }
+  float savedKwh = AC_KW * (savedMs / 3600000.0);
+
   if (now - lastUi >= 1000) {
     lastUi = now;
     oled.clearDisplay(); oled.setTextColor(SSD1306_WHITE);
     oled.setTextSize(1); oled.setCursor(0, 0);  oled.printf("Mode: %s", mode);
-    oled.setTextSize(2); oled.setCursor(0, 14); oled.printf("%.1fC", tempC);
-    oled.setTextSize(1); oled.setCursor(0, 36); oled.printf("RH %.0f%%  HI %.1fC", rh, heatIdx);
-    oled.setCursor(0, 48); oled.printf("Set %.0fC  AC %s", setpoint, cooling ? "ON" : "OFF");
-    oled.setCursor(0, 56); oled.printf("%s", occupied ? "Occupied" : "Vacant");
+    oled.setTextSize(2); oled.setCursor(0, 12); oled.printf("%.1fC", tempC);
+    oled.setTextSize(1); oled.setCursor(0, 32); oled.printf("RH %.0f%%  HI %.1fC", rh, heatIdx);
+    oled.setCursor(0, 42); oled.printf("Set %.0fC AC %s", setpoint, cooling ? "ON" : "OFF");
+    oled.setCursor(0, 53); oled.printf("Saved %.2f kWh", savedKwh);
     oled.display();
-    Serial.printf("{\\"t\\":%.1f,\\"rh\\":%.0f,\\"occ\\":%d,\\"win\\":%d,\\"ac\\":%d}\\n",
-                  tempC, rh, occupied, windowOpen, cooling);
+    Serial.printf("{\\"t\\":%.1f,\\"rh\\":%.0f,\\"occ\\":%d,\\"door\\":%d,\\"ac\\":%d,\\"kwh_saved\\":%.3f}\\n",
+                  tempC, rh, occupied, doorOpen, cooling, savedKwh);
   }
 }`,
   physicsFocus: {
     title: { en: 'Sensible heat load & setpoint setback', ar: 'الحمل الحراري المحسوس ورفع نقطة الضبط' },
-    formula: 'Q = U·A·ΔT   →   ΔT ↓ 3 °C ⇒ conduction load ↓ ≈ ΔT₂/ΔT₁',
+    formula: 'Q = U·A·ΔT   ·   E_saved ≈ P_AC × t_off',
     explanation: {
-      en: 'Heat leaking through walls and glass is proportional to the indoor–outdoor temperature difference. On a 45 °C day, raising an empty room from 24 °C to 27 °C cuts ΔT from 21 to 18 K — about a 14 % lower conduction load for that period.',
-      ar: 'تسرّب الحرارة عبر الجدران والزجاج يتناسب مع فرق الحرارة بين الداخل والخارج. في يوم حرارته 45 °C، رفع الفصل الفارغ من 24 إلى 27 °C يخفض ΔT من 21 إلى 18 K — أي حمل توصيل أقل بنحو 14% في تلك الفترة.',
+      en: 'Heat leaking through walls and glass is proportional to the indoor–outdoor temperature difference. On a 45 °C day, raising an empty room from 24 °C to 27 °C cuts ΔT from 21 to 18 K — about a 14 % lower conduction load — and every hour the compressor stays off saves roughly its rated power in kWh.',
+      ar: 'تسرّب الحرارة عبر الجدران والزجاج يتناسب مع فرق الحرارة بين الداخل والخارج. في يوم حرارته 45 °C، رفع الفصل الفارغ من 24 إلى 27 °C يخفض ΔT من 21 إلى 18 K — أي حمل توصيل أقل بنحو 14% — وكل ساعة يتوقف فيها الضاغط توفّر تقريباً قدرته المقننة بالكيلوواط ساعة.',
     },
   },
   realityChecks: [
-    { en: 'A PIR sees motion, not presence: students sitting still in an exam can look "vacant". Use a long (10 min) retrigger window and consider a CO₂ sensor as a level-4 extension.', ar: 'مستشعر PIR يرى الحركة لا الوجود: الطلاب الساكنون في الامتحان قد يبدون "غائبين". استخدم نافذة إعادة تشغيل طويلة (10 دقائق) وفكّر بمجس CO₂ كتوسعة للمستوى 4.' },
+    { en: 'A PIR sees motion, not presence: students sitting still in an exam can look "vacant" after 2 minutes. Test during a quiet lesson, and consider a CO₂ sensor as a level-4 extension.', ar: 'مستشعر PIR يرى الحركة لا الوجود: الطلاب الساكنون في الامتحان قد يبدون "غائبين" بعد دقيقتين. اختبر خلال حصة هادئة، وفكّر بمجس CO₂ كتوسعة للمستوى 4.' },
     { en: 'Never wire into the real AC unit or mains. Switch a 12V fan or an indicator lamp that represents the "AC-enable" signal.', ar: 'لا توصل أبداً بالمكيّف الحقيقي أو الكهرباء المنزلية. شغّل مروحة 12V أو مصباح مؤشر يمثل إشارة "تفعيل المكيّف".' },
     { en: 'Mount the DHT22 away from the AC outlet and sunny windows, or the controller will short-cycle on false readings.', ar: 'ثبّت DHT22 بعيداً عن مخرج المكيّف والنوافذ المشمسة، وإلا سيتشغل المتحكم ويتوقف بسرعة بسبب قراءات خاطئة.' },
   ],
   rubric: rubric(
     ['Relay follows a single temperature threshold only.', 'يتبع المرحّل عتبة حرارة واحدة فقط.'],
-    ['Adds PIR occupancy but toggles instantly and ignores windows.', 'يضيف إشغال PIR لكنه يتبدل فوراً ويتجاهل النوافذ.'],
-    ['Comfort/setback setpoints with hysteresis, vacancy timer, window grace lock, OLED status, 3.3V-safe relay drive.', 'نقطتا ضبط راحة/توفير مع تخلف، ومؤقت شغور، وقفل النافذة مع مهلة، وعرض OLED، وتشغيل مرحّل آمن على 3.3V.'],
-    ['Logs a week of relay on-time vs a fixed-schedule baseline and estimates kWh saved for the school.', 'يسجّل زمن تشغيل المرحّل لأسبوع مقابل جدول ثابت ويقدّر الكيلوواط ساعة الموفّرة للمدرسة.'],
+    ['Adds PIR occupancy but toggles instantly and ignores the door.', 'يضيف إشغال PIR لكنه يتبدل فوراً ويتجاهل الباب.'],
+    ['Comfort/setback setpoints with hysteresis, 2-minute millis() setback timer, door grace lock, OLED status and kWh-saved estimate, 3.3V-safe relay drive.', 'نقطتا ضبط راحة/توفير مع تخلف، ومؤقت توفير دقيقتين عبر millis()، وقفل الباب مع مهلة، وعرض OLED مع تقدير الطاقة الموفّرة، وتشغيل مرحّل آمن على 3.3V.'],
+    ['Logs a week of relay on-time vs a fixed-schedule baseline and presents measured kWh saved to school leadership.', 'يسجّل زمن تشغيل المرحّل لأسبوع مقابل جدول ثابت ويعرض الكيلوواط ساعة الموفّرة المقاسة على إدارة المدرسة.'],
   ),
 };
 
 /* ------------------------------------------------------------------ */
-/* 4 · Connected Rooftop Water-Tank & Wadi Flood Gauge                 */
+/* 4 · Solar Wadi Flash-Flood & Rooftop Tank Telemetry Node            */
 /* ------------------------------------------------------------------ */
 const tankWadiGauge: GulfProject = {
   id: 'sig-tank-wadi-gauge',
@@ -374,53 +384,58 @@ const tankWadiGauge: GulfProject = {
     ar: 'خزانات الأسطح والفيضانات المفاجئة في أودية عُمان',
   },
   gulfProblem: {
-    en: 'Families discover an empty rooftop tank only when the tap runs dry, and wadi crossings flood within minutes after mountain storms. One ESP32 gauge — mounted over a tank or a wadi culvert — measures water level ultrasonically and pushes MQTT alerts to a student-built MIT App Inventor phone app.',
-    ar: 'تكتشف الأسر فراغ خزان السطح فقط عندما ينقطع الماء من الصنبور، وتغمر المياه معابر الأودية خلال دقائق بعد عواصف الجبال. مقياس ESP32 واحد — فوق خزان أو عبّارة وادٍ — يقيس المنسوب بالموجات فوق الصوتية ويرسل تنبيهات MQTT إلى تطبيق هاتف يصممه الطلاب بـ MIT App Inventor.',
+    en: 'Families discover an empty rooftop tank only when the tap runs dry, and wadi crossings flood within minutes after mountain storms. One solar ESP32 node — mounted over a tank or a wadi culvert — sleeps between readings, measures water level ultrasonically, tracks rate-of-rise in cm/min, sounds a local siren and pushes MQTT alerts to a student-built MIT App Inventor phone app.',
+    ar: 'تكتشف الأسر فراغ خزان السطح فقط عندما ينقطع الماء، وتغمر المياه معابر الأودية خلال دقائق بعد عواصف الجبال. عقدة ESP32 شمسية واحدة — فوق خزان أو عبّارة وادٍ — تنام بين القراءات، وتقيس المنسوب بالموجات فوق الصوتية، وتتابع معدل الارتفاع بوحدة cm/min، وتطلق صفارة محلية وترسل تنبيهات MQTT إلى تطبيق هاتف يصممه الطلاب بـ MIT App Inventor.',
   },
   summary: {
-    en: 'HC-SR04 (5V) ECHO is level-shifted through a 1kΩ/2kΩ divider to ESP32 GPIO19; temperature-compensated speed of sound gives level %, a rate-of-rise detector flags flash floods, and PubSubClient publishes JSON + alerts to MQTT for an App Inventor dashboard.',
-    ar: 'يُخفَّض جهد ECHO من HC-SR04 (5V) عبر مقسم 1kΩ/2kΩ إلى GPIO19 في ESP32؛ وتعطي سرعة الصوت المصححة حرارياً نسبة المنسوب، ويكتشف كاشف معدل الارتفاع الفيضانات المفاجئة، وترسل مكتبة PubSubClient بيانات JSON وتنبيهات عبر MQTT إلى لوحة App Inventor.',
+    en: 'HC-SR04 ECHO is level-shifted through a 1kΩ/2kΩ divider to ESP32 GPIO19. The node wakes from Deep Sleep every 60 s, keeps the previous level in RTC memory to compute rate-of-rise, connects to Wi-Fi only to report or alert, and drives a local siren during a surge.',
+    ar: 'يُخفَّض جهد ECHO من HC-SR04 عبر مقسم 1kΩ/2kΩ إلى GPIO19 في ESP32. تستيقظ العقدة من النوم العميق كل 60 ثانية، وتحفظ المنسوب السابق في ذاكرة RTC لحساب معدل الارتفاع، وتتصل بـ Wi-Fi فقط للإبلاغ أو التنبيه، وتشغّل صفارة محلية عند ارتفاع المياه.',
   },
-  platform: 'ESP32-WROOM-32E · HC-SR04 + MQTT + App Inventor',
-  voltage: '3.3V Logic · HC-SR04 on 5V · 1kΩ/2kΩ ECHO divider',
+  platform: 'ESP32-WROOM-32E · HC-SR04 + Deep Sleep + MQTT + App Inventor',
+  voltage: '3.3V Logic · HC-SR04 on 5V · 1kΩ/2kΩ ECHO divider · Solar Li-ion',
   durationHours: 12,
   imageUrl: '/src/assets/images/gulf_water_desal_1796537285850.jpg',
-  schematicBadge: 'TRIG 18 · ECHO 19 (1k/2k) · BUZZ 23 · MQTT',
+  schematicBadge: 'TRIG 18 · ECHO 19 (1k/2k) · SIREN 23 · SENSOR PWR 25 · MQTT',
   bom: [
-    'ESP32-WROOM-32E DevKit',
+    'ESP32-WROOM-32E DevKit (or a low-quiescent board for true µA sleep)',
     'HC-SR04 ultrasonic sensor (5V) — or waterproof JSN-SR04T for outdoor wadi use',
     '1kΩ + 2kΩ resistors (ECHO level shift)',
-    'Active buzzer + 220Ω (local alarm)',
+    'Logic-level P-MOSFET or load switch to cut sensor power during sleep',
+    'Siren/buzzer via 2N2222 + 1kΩ (local alarm)',
+    '6V solar panel + TP4056/CN3791 charger + 18650 Li-ion cell',
     'IP65 enclosure, cable gland, sun shade',
-    'MQTT broker (school Mosquitto or a public test broker for class demos)',
-    'Android phone with MIT App Inventor + an MQTT extension',
+    'MQTT broker + Android phone with MIT App Inventor and an MQTT extension',
   ],
   wiringTable: [
-    { componentPin: 'HC-SR04 VCC / GND', boardPin: 'VIN (5V USB) / GND', railOrSignal: '5V', note: { en: 'The classic HC-SR04 needs 5V to range reliably.', ar: 'يحتاج HC-SR04 التقليدي إلى 5V للقياس بثبات.' } },
+    { componentPin: 'HC-SR04 VCC / GND', boardPin: '5V (switched) / GND', railOrSignal: '5V', note: { en: 'The classic HC-SR04 needs 5V. Switch its power off during Deep Sleep or it drains the battery.', ar: 'يحتاج HC-SR04 التقليدي إلى 5V. افصل تغذيته أثناء النوم العميق وإلا استنزف البطارية.' } },
+    { componentPin: 'Sensor power switch gate', boardPin: 'GPIO25', railOrSignal: 'HIGH = sensor ON', note: { en: 'Firmware powers the sensor for ~60 ms per wake.', ar: 'يغذّي البرنامج المستشعر نحو 60 ms في كل استيقاظ.' } },
     { componentPin: 'HC-SR04 TRIG', boardPin: 'GPIO18', railOrSignal: '3.3V pulse ≥ 10 µs', note: { en: '3.3V is above the sensor’s HIGH threshold — no shifting needed on TRIG.', ar: 'جهد 3.3V أعلى من عتبة HIGH للمستشعر — لا حاجة لتحويل خط TRIG.' } },
     { componentPin: 'HC-SR04 ECHO → 1kΩ → node', boardPin: 'GPIO19 (node)', railOrSignal: '5V → 3.33V', note: { en: 'node → 2kΩ → GND. Vout = 5 × 2k/(1k+2k) = 3.33V. Direct 5V will damage the ESP32 over time.', ar: 'العقدة → 2kΩ → GND. ‏Vout = 5 × 2k/(1k+2k) = 3.33V. جهد 5V المباشر يتلف ESP32 مع الوقت.' } },
-    { componentPin: 'Buzzer (+)', boardPin: 'GPIO23', railOrSignal: '3.3V · ≤ 12 mA', note: { en: 'Use a transistor for louder 5V/12V sirens.', ar: 'استخدم ترانزستوراً لصفارات 5V/12V الأعلى صوتاً.' } },
+    { componentPin: 'Siren driver base (1kΩ)', boardPin: 'GPIO23', railOrSignal: 'NPN low-side switch', note: { en: 'The siren runs from the battery through the transistor, never from the GPIO.', ar: 'تعمل الصفارة من البطارية عبر الترانزستور وليس من المنفذ مباشرة.' } },
   ],
-  starterCode: `// Signature Series · Rooftop Tank & Wadi Flood Gauge (ESP32 + MQTT)
+  starterCode: `// Signature Series · Solar Wadi Flash-Flood & Rooftop Tank Telemetry Node
+// ESP32 Deep Sleep + RTC memory rate-of-rise + MQTT alerts + local siren
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include "secrets.h"   // WIFI_SSID, WIFI_PASS, MQTT_HOST — keep out of Git!
 
-const int PIN_TRIG = 18, PIN_ECHO = 19, PIN_BUZZ = 23;
-const float SENSOR_TO_BOTTOM_CM = 150.0;   // mount height above tank floor / wadi bed
-const float FULL_GAP_CM         = 20.0;    // distance when tank is full
-const float LOW_ALERT_PCT       = 20.0;
-const float RISE_ALERT_CM_MIN   = 5.0;     // flash-flood rate-of-rise trigger
-float airTempC = 35.0;                     // update from a DHT22 for best accuracy
+const int PIN_TRIG = 18, PIN_ECHO = 19, PIN_SIREN = 23, PIN_SENSOR_PWR = 25;
+const uint64_t SLEEP_US          = 60ULL * 1000000ULL;  // wake every 60 s
+const int   REPORT_EVERY_WAKES   = 10;                  // routine report every 10 min
+const float SENSOR_TO_BOTTOM_CM  = 150.0;               // mount height above tank floor / wadi bed
+const float FULL_GAP_CM          = 20.0;
+const float LOW_ALERT_PCT        = 20.0;
+const float RISE_ALERT_CM_MIN    = 5.0;                 // flash-flood rate-of-rise trigger
+const float AIR_TEMP_C           = 35.0;                // replace with a DHT22 reading
+
+RTC_DATA_ATTR float lastLevelCm = NAN;   // survives Deep Sleep
+RTC_DATA_ATTR int   wakeCount   = 0;
+RTC_DATA_ATTR bool  wasLow      = false;
 
 WiFiClient net;
 PubSubClient mqtt(net);
 const char* TOPIC_STATE = "gulfstem/school1/tank1/state";
 const char* TOPIC_ALERT = "gulfstem/school1/tank1/alert";
-
-float lastLevelCm = NAN;
-bool wasLow = false;
-unsigned long lastRead = 0, lastRiseCheck = 0;
 
 float readDistanceCm() {
   digitalWrite(PIN_TRIG, LOW);  delayMicroseconds(2);
@@ -428,76 +443,81 @@ float readDistanceCm() {
   digitalWrite(PIN_TRIG, LOW);
   unsigned long us = pulseIn(PIN_ECHO, HIGH, 30000UL);   // 30 ms ≈ 5 m timeout
   if (us == 0) return NAN;
-  float v = 331.3 + 0.606 * airTempC;                    // m/s, temperature-compensated
+  float v = 331.3 + 0.606 * AIR_TEMP_C;                  // m/s, temperature-compensated
   return (us * 1e-6f * v * 100.0f) / 2.0f;               // round trip → one way, cm
 }
 
-void ensureConnections() {
-  if (WiFi.status() != WL_CONNECTED) return;             // WiFi auto-reconnects
-  if (!mqtt.connected()) mqtt.connect("gulfstem-tank1");
+bool publishAll(const char* stateJson, const char* alert) {
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  unsigned long t0 = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - t0 < 8000) delay(100);
+  if (WiFi.status() != WL_CONNECTED) return false;
+  mqtt.setServer(MQTT_HOST, 1883);
+  if (!mqtt.connect("gulfstem-tank1")) return false;
+  mqtt.publish(TOPIC_STATE, stateJson, true);            // retained: app shows last value
+  if (alert) mqtt.publish(TOPIC_ALERT, alert);
+  mqtt.loop();
+  delay(100);
+  mqtt.disconnect();
+  return true;
 }
 
 void setup() {
   Serial.begin(115200);
-  pinMode(PIN_TRIG, OUTPUT); pinMode(PIN_ECHO, INPUT); pinMode(PIN_BUZZ, OUTPUT);
-  WiFi.mode(WIFI_STA);
-  WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-  mqtt.setServer(MQTT_HOST, 1883);
-}
+  pinMode(PIN_TRIG, OUTPUT); pinMode(PIN_ECHO, INPUT);
+  pinMode(PIN_SIREN, OUTPUT); pinMode(PIN_SENSOR_PWR, OUTPUT);
+  wakeCount++;
 
-void loop() {
-  unsigned long now = millis();
-  ensureConnections();
-  mqtt.loop();
+  digitalWrite(PIN_SENSOR_PWR, HIGH); delay(60);         // power up the ranger
+  float gap = readDistanceCm();
+  digitalWrite(PIN_SENSOR_PWR, LOW);
 
-  if (now - lastRead >= 5000) {
-    lastRead = now;
-    float gap = readDistanceCm();
-    if (isnan(gap)) { Serial.println("No echo"); return; }
+  if (!isnan(gap)) {
     float levelCm = SENSOR_TO_BOTTOM_CM - gap;
     float pct = constrain((levelCm / (SENSOR_TO_BOTTOM_CM - FULL_GAP_CM)) * 100.0f, 0.0f, 100.0f);
+    float riseCmMin = isnan(lastLevelCm) ? 0 : (levelCm - lastLevelCm) / (SLEEP_US / 60e6);
+    lastLevelCm = levelCm;
 
-    char json[96];
-    snprintf(json, sizeof(json), "{\\"level_cm\\":%.1f,\\"pct\\":%.0f,\\"gap_cm\\":%.1f}", levelCm, pct, gap);
-    mqtt.publish(TOPIC_STATE, json, true);               // retained: app shows last value
-    Serial.println(json);
-
+    bool surge = riseCmMin >= RISE_ALERT_CM_MIN;
     bool low = pct < LOW_ALERT_PCT;
-    if (low && !wasLow) mqtt.publish(TOPIC_ALERT, "TANK_LOW");   // alert on the edge, not every 5 s
+    const char* alert = surge ? "WADI_RISING_FAST" : (low && !wasLow) ? "TANK_LOW" : nullptr;
     wasLow = low;
 
-    if (now - lastRiseCheck >= 60000) {                  // rate of rise, cm per minute
-      if (!isnan(lastLevelCm) && levelCm - lastLevelCm >= RISE_ALERT_CM_MIN) {
-        mqtt.publish(TOPIC_ALERT, "WADI_RISING_FAST");
-        digitalWrite(PIN_BUZZ, HIGH);
-      } else {
-        digitalWrite(PIN_BUZZ, LOW);
-      }
-      lastLevelCm = levelCm;
-      lastRiseCheck = now;
-    }
+    if (surge) { digitalWrite(PIN_SIREN, HIGH); delay(3000); digitalWrite(PIN_SIREN, LOW); }
+
+    char json[112];
+    snprintf(json, sizeof(json), "{\\"level_cm\\":%.1f,\\"pct\\":%.0f,\\"rise_cm_min\\":%.1f,\\"wake\\":%d}",
+             levelCm, pct, riseCmMin, wakeCount);
+    Serial.println(json);
+
+    if (alert || wakeCount % REPORT_EVERY_WAKES == 0) publishAll(json, alert);  // Wi-Fi only when needed
   }
-}`,
+
+  esp_sleep_enable_timer_wakeup(SLEEP_US);
+  esp_deep_sleep_start();                                // loop() never runs
+}
+
+void loop() {}`,
   physicsFocus: {
-    title: { en: 'Time-of-flight & temperature-compensated sound speed', ar: 'زمن الطيران وسرعة الصوت المصححة حرارياً' },
-    formula: 'd = v·t / 2   ·   v ≈ 331.3 + 0.606·T (m/s)',
+    title: { en: 'Time-of-flight, sound speed & energy budget', ar: 'زمن الطيران وسرعة الصوت وميزانية الطاقة' },
+    formula: 'd = v·t / 2   ·   v ≈ 331.3 + 0.606·T   ·   I_avg = Σ(I·t) / T_cycle',
     explanation: {
-      en: 'Sound travels ≈ 343 m/s at 20 °C but ≈ 359 m/s at 45 °C on a Gulf rooftop. Ignoring temperature gives a ≈ 4.5 % distance error — about 7 cm on a 1.5 m tank.',
-      ar: 'ينتقل الصوت بنحو 343 m/s عند 20 °C لكن بنحو 359 m/s عند 45 °C على سطح خليجي. تجاهل الحرارة يسبب خطأ ≈ 4.5% في المسافة — نحو 7 cm في خزان ارتفاعه 1.5 m.',
+      en: 'Sound travels ≈ 343 m/s at 20 °C but ≈ 359 m/s at 45 °C on a Gulf rooftop — ignoring temperature gives a ≈ 4.5 % (≈ 7 cm) error on a 1.5 m tank. Battery life depends on average current: a few seconds awake per minute plus microamp sleep lets a small solar cell run the node through the night.',
+      ar: 'ينتقل الصوت بنحو 343 m/s عند 20 °C لكن بنحو 359 m/s عند 45 °C على سطح خليجي — تجاهل الحرارة يسبب خطأ ≈ 4.5% (نحو 7 cm) في خزان ارتفاعه 1.5 m. عمر البطارية يعتمد على متوسط التيار: ثوانٍ قليلة من الاستيقاظ كل دقيقة مع نوم بالميكروأمبير تتيح للوح شمسي صغير تشغيل العقدة طوال الليل.',
     },
   },
   realityChecks: [
     { en: 'Never feed the HC-SR04 5V ECHO directly into an ESP32 pin — always the 1kΩ/2kΩ divider (or a level shifter).', ar: 'لا تُدخل مخرج ECHO بجهد 5V مباشرة إلى ESP32 — استخدم دائماً المقسم 1kΩ/2kΩ أو محوّل مستويات.' },
-    { en: 'Condensation inside sealed tanks blinds open HC-SR04 transducers; use a JSN-SR04T waterproof probe for long-term outdoor installs.', ar: 'التكاثف داخل الخزانات المغلقة يعطّل محولات HC-SR04 المكشوفة؛ استخدم مجس JSN-SR04T المقاوم للماء للتركيب الخارجي الدائم.' },
+    { en: 'Dev boards with USB chips and LEDs draw milliamps even in Deep Sleep — measure your real sleep current before trusting a battery-life estimate.', ar: 'لوحات التطوير ذات شرائح USB والمصابيح تسحب مللي أمبيرات حتى في النوم العميق — قِس تيار النوم الفعلي قبل الوثوق بتقدير عمر البطارية.' },
     { en: 'A school wadi gauge is an educational early-warning demo, not an official flood warning — always follow Oman civil-defence alerts.', ar: 'مقياس الوادي المدرسي نموذج تعليمي للإنذار المبكر وليس تحذيراً رسمياً — اتبع دائماً تنبيهات الدفاع المدني في عُمان.' },
     { en: 'Keep Wi-Fi and MQTT credentials in secrets.h and add it to .gitignore before pushing to GitHub.', ar: 'احفظ بيانات Wi-Fi و MQTT في secrets.h وأضفه إلى .gitignore قبل الرفع إلى GitHub.' },
   ],
   rubric: rubric(
     ['Prints raw distance on the Serial Monitor only.', 'يطبع المسافة الخام على الشاشة التسلسلية فقط.'],
-    ['Converts to level % with the 1kΩ/2kΩ divider, but no network alerts.', 'يحوّل إلى نسبة منسوب مع المقسم 1kΩ/2kΩ لكن دون تنبيهات شبكية.'],
-    ['Temperature-compensated level, MQTT state + alerts, rate-of-rise flood detection, secrets kept out of code.', 'منسوب مصحح حرارياً، وحالة وتنبيهات MQTT، وكشف معدل ارتفاع الفيضان، وإبعاد الأسرار عن الشيفرة.'],
-    ['Working App Inventor app with live gauge and push alerts, plus field validation against a measuring stick.', 'تطبيق App Inventor يعمل بمؤشر حي وتنبيهات فورية، مع تحقق ميداني مقابل مسطرة قياس.'],
+    ['Converts to level % with the 1kΩ/2kΩ divider, but stays awake and has no alerts.', 'يحوّل إلى نسبة منسوب مع المقسم 1kΩ/2kΩ لكنه يبقى مستيقظاً ودون تنبيهات.'],
+    ['Deep Sleep with RTC-memory rate-of-rise, temperature-compensated level, siren + MQTT alerts, secrets kept out of code.', 'نوم عميق مع حساب معدل الارتفاع من ذاكرة RTC، ومنسوب مصحح حرارياً، وصفارة وتنبيهات MQTT، وإبعاد الأسرار عن الشيفرة.'],
+    ['Working App Inventor app with live gauge and push alerts, measured battery-life budget, and field validation against a measuring stick.', 'تطبيق App Inventor يعمل بمؤشر حي وتنبيهات فورية، وميزانية عمر بطارية مقاسة، وتحقق ميداني مقابل مسطرة قياس.'],
   ),
 };
 
@@ -884,11 +904,228 @@ void loop() {
   ),
 };
 
+/* ------------------------------------------------------------------ */
+/* 7 · Dual-MCU Autonomous Inspection Rover (spec suite #5)             */
+/* ------------------------------------------------------------------ */
+const dualMcuRover: GulfProject = {
+  id: 'sig-dual-mcu-rover',
+  category: 'robotics',
+  level: 4,
+  signature: true,
+  gradeBand: GRADE_BAND,
+  title: {
+    en: 'Dual-MCU Autonomous Inspection Rover (Uno + ESP32)',
+    ar: 'روبوت الفحص الذاتي ثنائي المعالجات (Uno + ESP32)',
+  },
+  gulfContext: {
+    en: 'Industrial robot architecture: real-time core + wireless brain',
+    ar: 'معمارية الروبوتات الصناعية: نواة فورية + عقل لاسلكي',
+  },
+  gulfProblem: {
+    en: 'Industrial inspection robots in Gulf refineries, ports and solar farms split their brains: a deterministic controller keeps the motors and collision reflexes safe, while a networked processor streams telemetry. Students mirror that design — an Arduino Uno owns 5V motor PWM and obstacle avoidance, an ESP32 streams 3.3V Wi-Fi JSON over a protected UART link.',
+    ar: 'تقسم روبوتات الفحص الصناعية في مصافي الخليج وموانئه ومحطاته الشمسية "عقلها" إلى جزأين: متحكم حتمي يحافظ على سلامة المحركات وردود فعل تجنب الاصطدام، ومعالج متصل بالشبكة يبث البيانات. يحاكي الطلاب هذا التصميم — Arduino Uno يدير PWM المحركات بجهد 5V وتجنب العوائق، و ESP32 يبث JSON عبر Wi-Fi بجهد 3.3V من خلال رابط UART محمي.',
+  },
+  summary: {
+    en: 'Uno drives an L298N and an HC-SR04 reflex brake; ESP32 hosts a phone-friendly Wi-Fi control page and JSON telemetry. They talk over 115200-baud UART with <TYPE,…*CS> framing, an XOR checksum, a 500 ms dead-man stop, and a 1kΩ/2kΩ divider on the Uno TX → ESP32 RX2 line.',
+    ar: 'يشغّل Uno مشغّل L298N وكابح الطوارئ عبر HC-SR04؛ ويستضيف ESP32 صفحة تحكم Wi-Fi مناسبة للهاتف وبيانات JSON. يتواصلان عبر UART بسرعة 115200 بإطارات <TYPE,…*CS> ومجموع تحقق XOR وإيقاف أمان بعد 500 ms ومقسم 1kΩ/2kΩ على خط Uno TX ← ESP32 RX2.',
+  },
+  platform: 'Arduino Uno (5V) + ESP32-WROOM-32E (3.3V) · UART 115200',
+  voltage: '5V Uno ⇄ 1kΩ/2kΩ ⇄ 3.3V ESP32 · 7.4V motor pack · Star GND',
+  durationHours: 16,
+  imageUrl: '/src/assets/images/gulf_robotics_rover_1796537287273.jpg',
+  schematicBadge: 'UNO D1→1k/2k→GPIO16 · GPIO17→D0 · L298N 5/4/6 · 9/10/11',
+  bom: [
+    'Arduino Uno R3 + ESP32-WROOM-32E DevKit',
+    'L298N dual H-bridge + 2WD/4WD chassis with TT gear motors',
+    'HC-SR04 ultrasonic sensor on the Uno (5V native)',
+    '1kΩ + 2kΩ resistors (Uno TX → ESP32 RX2 level shift)',
+    '2S 7.4V Li-ion pack + switch + 3A fuse; 5V buck for the ESP32',
+    'Phone or laptop on the rover’s Wi-Fi access point',
+  ],
+  wiringTable: [
+    { componentPin: 'Uno TX (D1) → 1kΩ → node', boardPin: 'ESP32 RX2 (GPIO16)', railOrSignal: '5V → 3.33V', note: { en: 'node → 2kΩ → GND. The only line that needs shifting.', ar: 'العقدة → 2kΩ → GND. الخط الوحيد الذي يحتاج تحويلاً.' } },
+    { componentPin: 'ESP32 TX2 (GPIO17)', boardPin: 'Uno RX (D0)', railOrSignal: '3.3V → 5V input', note: { en: 'The Uno reads ≥ 3.0V as HIGH — no step-up needed. Unplug D0/D1 while uploading to the Uno.', ar: 'يقرأ Uno الجهد ≥ 3.0V كمنطق HIGH — لا حاجة لرفع الجهد. افصل D0/D1 أثناء رفع البرنامج إلى Uno.' } },
+    { componentPin: 'HC-SR04 TRIG / ECHO', boardPin: 'Uno D7 / D8', railOrSignal: '5V native', note: { en: 'Obstacle reflex lives on the Uno so braking never waits for Wi-Fi.', ar: 'رد فعل تجنب العوائق على Uno حتى لا ينتظر الكبح شبكة Wi-Fi.' } },
+    { componentPin: 'L298N ENA / IN1 / IN2', boardPin: 'Uno ~D5 / D4 / D6', railOrSignal: 'PWM + direction', note: { en: 'Left motor. Remove the ENA jumper for PWM speed.', ar: 'المحرك الأيسر. أزل جسر ENA للتحكم بالسرعة.' } },
+    { componentPin: 'L298N ENB / IN3 / IN4', boardPin: 'Uno ~D9 / D10 / D11', railOrSignal: 'PWM + direction', note: { en: 'Right motor. Remove the ENB jumper for PWM speed.', ar: 'المحرك الأيمن. أزل جسر ENB للتحكم بالسرعة.' } },
+    { componentPin: 'Star ground', boardPin: 'Uno GND ─ ESP32 GND ─ L298N GND', railOrSignal: 'Common reference', note: { en: 'Without a shared GND the UART bytes arrive garbled.', ar: 'بدون أرضي مشترك تصل بايتات UART مشوّهة.' } },
+  ],
+  starterCode: `// Signature Series · Dual-MCU Rover — Arduino Uno real-time base
+// RX from ESP32:  <CMD,lin,ang*CS>   (lin/ang -100..100)    TX to ESP32: <RNG,cm*CS>, <STA,lin,ang,stop*CS>
+// CS = XOR of every byte between '<' and '*', as 2 hex digits.
+const int ENA = 5, IN1 = 4, IN2 = 6, ENB = 9, IN3 = 10, IN4 = 11, TRIG = 7, ECHO = 8;
+const unsigned long DEADMAN_MS = 500;
+const float STOP_CM = 20.0;
+
+char frame[40]; uint8_t fLen = 0; bool inFrame = false;
+int cmdLin = 0, cmdAng = 0; unsigned long lastCmd = 0, lastPub = 0;
+float rangeCm = 400;
+
+uint8_t xorOf(const char* s, int n) { uint8_t c = 0; for (int i = 0; i < n; i++) c ^= s[i]; return c; }
+
+void sendFrame(const char* body) {
+  char out[48];
+  snprintf(out, sizeof(out), "<%s*%02X>", body, xorOf(body, strlen(body)));
+  Serial.println(out);
+}
+
+void side(int en, int a, int b, int v) {
+  v = constrain(v, -100, 100);
+  digitalWrite(a, v > 0); digitalWrite(b, v < 0);
+  analogWrite(en, map(abs(v), 0, 100, 0, 255));
+}
+
+void handleFrame(char* f) {               // f = "CMD,40,-10*3A"
+  char* star = strchr(f, '*');
+  if (!star) return;
+  uint8_t want = (uint8_t)strtol(star + 1, nullptr, 16);
+  if (xorOf(f, star - f) != want) return; // corrupted by motor EMI → discard
+  *star = '\\0';
+  if (strncmp(f, "CMD,", 4) == 0) {
+    char* c = strchr(f + 4, ',');
+    if (!c) return;
+    cmdLin = atoi(f + 4); cmdAng = atoi(c + 1); lastCmd = millis();
+  }
+}
+
+float readRange() {
+  digitalWrite(TRIG, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10); digitalWrite(TRIG, LOW);
+  unsigned long us = pulseIn(ECHO, HIGH, 25000UL);
+  return us == 0 ? 400.0 : us * 0.0343 / 2.0;
+}
+
+void setup() {
+  int outs[] = {ENA, IN1, IN2, ENB, IN3, IN4, TRIG};
+  for (int p : outs) pinMode(p, OUTPUT);
+  pinMode(ECHO, INPUT);
+  Serial.begin(115200);                   // D0/D1 ⇄ ESP32 UART2
+}
+
+void loop() {
+  while (Serial.available()) {            // non-blocking byte state machine
+    char ch = Serial.read();
+    if (ch == '<') { inFrame = true; fLen = 0; }
+    else if (ch == '>' && inFrame) { frame[fLen] = '\\0'; handleFrame(frame); inFrame = false; }
+    else if (inFrame && fLen < sizeof(frame) - 1) frame[fLen++] = ch;
+  }
+
+  unsigned long now = millis();
+  bool stale = now - lastCmd > DEADMAN_MS;
+  int lin = stale ? 0 : cmdLin, ang = stale ? 0 : cmdAng;
+  if (lin > 0 && rangeCm < STOP_CM) lin = 0;   // local reflex beats any remote command
+  side(ENA, IN1, IN2, lin - ang);
+  side(ENB, IN3, IN4, lin + ang);
+
+  if (now - lastPub >= 100) {
+    lastPub = now;
+    rangeCm = readRange();
+    char body[32];
+    snprintf(body, sizeof(body), "RNG,%d", (int)rangeCm);        sendFrame(body);
+    snprintf(body, sizeof(body), "STA,%d,%d,%d", lin, ang, stale); sendFrame(body);
+  }
+}`,
+  companionCode: {
+    language: 'cpp',
+    filename: 'rover_esp32_bridge.ino',
+    title: { en: 'ESP32 Wi-Fi Bridge (UART2 ⇄ Wi-Fi JSON)', ar: 'جسر ESP32 اللاسلكي (UART2 ⇄ Wi-Fi JSON)' },
+    code: `// Signature Series · Dual-MCU Rover — ESP32 wireless brain
+// Creates Wi-Fi AP "GulfRover", serves a control page, streams JSON telemetry.
+#include <WiFi.h>
+#include <WebServer.h>
+
+WebServer server(80);
+String rx; int rangeCm = -1, staLin = 0, staAng = 0, staStop = 1;
+unsigned long lastCmdSent = 0; int wantLin = 0, wantAng = 0; unsigned long lastWeb = 0;
+
+uint8_t xorOf(const String& s) { uint8_t c = 0; for (char ch : s) c ^= ch; return c; }
+
+void sendCmd(int lin, int ang) {
+  String body = "CMD," + String(lin) + "," + String(ang);
+  char cs[3]; snprintf(cs, sizeof(cs), "%02X", xorOf(body));
+  Serial2.print("<" + body + "*" + cs + ">\\n");
+}
+
+void parseFrame(const String& f) {           // "RNG,42*1F"
+  int star = f.indexOf('*');
+  if (star < 0) return;
+  String body = f.substring(0, star);
+  if (xorOf(body) != (uint8_t)strtol(f.substring(star + 1).c_str(), nullptr, 16)) return;
+  if (body.startsWith("RNG,")) rangeCm = body.substring(4).toInt();
+  else if (body.startsWith("STA,")) sscanf(body.c_str(), "STA,%d,%d,%d", &staLin, &staAng, &staStop);
+}
+
+const char PAGE[] PROGMEM = R"HTML(<!doctype html><meta name=viewport content="width=device-width">
+<h3>Gulf Rover</h3><p id=t>...</p>
+<button onclick="go(60,0)">Forward</button><button onclick="go(0,60)">Left</button>
+<button onclick="go(0,-60)">Right</button><button onclick="go(-50,0)">Back</button>
+<button onclick="go(0,0)">STOP</button>
+<script>let c=[0,0];function go(l,a){c=[l,a]}
+setInterval(()=>fetch('/cmd?lin='+c[0]+'&ang='+c[1]),200);
+setInterval(async()=>{t.textContent=JSON.stringify(await (await fetch('/telemetry')).json())},500)</script>)HTML";
+
+void setup() {
+  Serial.begin(115200);
+  Serial2.begin(115200, SERIAL_8N1, 16, 17);   // RX2 = GPIO16 (via 1k/2k), TX2 = GPIO17
+  WiFi.softAP("GulfRover", "rover-2024");
+  server.on("/", [] { server.send_P(200, "text/html", PAGE); });
+  server.on("/cmd", [] {
+    wantLin = constrain(server.arg("lin").toInt(), -100, 100);
+    wantAng = constrain(server.arg("ang").toInt(), -100, 100);
+    lastWeb = millis();
+    server.send(200, "text/plain", "ok");
+  });
+  server.on("/telemetry", [] {
+    char json[96];
+    snprintf(json, sizeof(json), "{\\"range_cm\\":%d,\\"lin\\":%d,\\"ang\\":%d,\\"stopped\\":%d}",
+             rangeCm, staLin, staAng, staStop);
+    server.send(200, "application/json", json);
+  });
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+  while (Serial2.available()) {
+    char ch = Serial2.read();
+    if (ch == '<') rx = "";
+    else if (ch == '>') parseFrame(rx);
+    else if (rx.length() < 40) rx += ch;
+  }
+  // Forward the phone's command at 10 Hz; if the phone goes quiet, send nothing → Uno dead-man stops.
+  if (millis() - lastWeb < 500 && millis() - lastCmdSent >= 100) {
+    lastCmdSent = millis();
+    sendCmd(wantLin, wantAng);
+  }
+}`,
+  },
+  physicsFocus: {
+    title: { en: 'Serial timing budget & logic-level physics', ar: 'ميزانية زمن الاتصال التسلسلي وفيزياء مستويات المنطق' },
+    formula: 't_byte = 10 bits / 115200 baud ≈ 87 µs   ·   V_out = 5 × 2k / (1k + 2k) = 3.33 V',
+    explanation: {
+      en: 'An 8N1 byte is 10 bits on the wire, so a 20-byte frame costs ≈ 1.7 ms at 115200 baud versus ≈ 21 ms at 9600 — fast enough to keep a 10 Hz control loop responsive. The divider keeps the Uno’s 5V TX inside the ESP32’s 3.3V limit while staying above its ≈ 2.5V HIGH threshold.',
+      ar: 'البايت بصيغة 8N1 يساوي 10 بتات على السلك، لذا يستغرق إطار من 20 بايتاً ≈ 1.7 ms عند 115200 مقابل ≈ 21 ms عند 9600 — سريع بما يكفي لحلقة تحكم 10 Hz. يحافظ المقسم على خط TX من Uno ضمن حد 3.3V في ESP32 مع بقائه فوق عتبة HIGH البالغة ≈ 2.5V.',
+    },
+  },
+  realityChecks: [
+    { en: 'Unplug the D0/D1 jumpers before uploading to the Uno — the USB programmer shares those pins with the ESP32 link.', ar: 'افصل أسلاك D0/D1 قبل رفع البرنامج إلى Uno — المبرمج عبر USB يشارك هذين المنفذين مع رابط ESP32.' },
+    { en: 'The collision reflex and the 500 ms dead-man stop run on the Uno, so a Wi-Fi drop or ESP32 reboot can never leave the motors running.', ar: 'رد فعل الاصطدام وإيقاف الأمان 500 ms يعملان على Uno، فلا يمكن لانقطاع Wi-Fi أو إعادة تشغيل ESP32 أن يترك المحركات تعمل.' },
+    { en: 'Change the default AP password before demos and keep the rover on a test stand for the first power-up.', ar: 'غيّر كلمة مرور نقطة الوصول الافتراضية قبل العروض وضع الروبوت على حامل اختبار في أول تشغيل.' },
+  ],
+  rubric: rubric(
+    ['Single-board rover; no wireless link.', 'روبوت بلوحة واحدة؛ دون رابط لاسلكي.'],
+    ['ESP32 and Uno exchange plain text, but no level shift, checksum or failsafe.', 'يتبادل ESP32 و Uno نصاً عادياً، لكن دون تحويل جهد أو مجموع تحقق أو إيقاف أمان.'],
+    ['1kΩ/2kΩ shifted UART, <TYPE,…*CS> framing with XOR checksum, 500 ms dead-man stop, local collision reflex, phone control page.', 'UART مع مقسم 1kΩ/2kΩ، وإطارات <TYPE,…*CS> بمجموع تحقق XOR، وإيقاف أمان 500 ms، ورد فعل اصطدام محلي، وصفحة تحكم بالهاتف.'],
+    ['Measures link error rate with motors running, logs telemetry, and documents the architecture like an industrial robotics design review.', 'يقيس معدل أخطاء الرابط أثناء دوران المحركات، ويسجل البيانات، ويوثّق المعمارية كمراجعة تصميم روبوتات صناعية.'],
+  ),
+};
+
 export const SIGNATURE_PROJECTS: GulfProject[] = [
   flagshipIrrigation,
   solarTracker,
   hvacOptimizer,
   tankWadiGauge,
+  dualMcuRover,
   rosRover,
   prostheticArm,
 ];

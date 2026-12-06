@@ -117,7 +117,7 @@ export function sanitizeSketchFilename(
 }
 
 /**
- * Wraps C++ Arduino/ESP32 source code with a structured Gulf STEM Studio
+ * Wraps C++ Arduino/ESP32 source code with a structured Arab Gulf STEM Lab
  * hardware header comment (board FQBN, logic rail, safe pinout wiring summary).
  */
 export function buildDownloadableIno(params: {
@@ -134,11 +134,11 @@ export function buildDownloadableIno(params: {
           (row) =>
             ` *   - ${row.componentPin} -> ${row.boardPin} (${row.railOrSignal})`,
         )
-      : [' *   - Refer to the Gulf STEM Studio pinout schematic before powering on.'];
+      : [' *   - Refer to the Arab Gulf STEM Lab pinout schematic before powering on.'];
 
   const header = [
     '/*',
-    ` * Gulf STEM Studio | مختبر ستيم الخليجي`,
+    ` * Arab Gulf STEM Lab | مختبر STEM للخليج العربي`,
     ` * Project : ${params.titleEn}`,
     ` * Board   : ${profile.boardName} (${profile.fqbn})`,
     ` * Voltage : ${params.voltage} (Logic Rail: ${profile.logicVoltage})`,

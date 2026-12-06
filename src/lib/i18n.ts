@@ -6,12 +6,12 @@ export function t(text: BilingualText, lang: Language): string {
 
 export const UI_STRINGS = {
   brand: {
-    en: 'Osama Al-Sharif STEM Academy',
-    ar: 'أكاديمية أسامة الشريف للابتكار والروبوتات',
+    en: 'Arab Gulf STEM Lab',
+    ar: 'مختبر STEM للخليج العربي',
   },
   shortBrand: {
-    en: 'Osama Al-Sharif STEM',
-    ar: 'أكاديمية أسامة الشريف',
+    en: 'Arab Gulf STEM Lab',
+    ar: 'مختبر STEM الخليجي',
   },
   nav: {
     home: { en: 'Home & Mentor', ar: 'الرئيسية وعن المدرب' },

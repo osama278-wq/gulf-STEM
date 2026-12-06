@@ -46,7 +46,7 @@ test('buildDownloadableIno wraps C++ sketch with board metadata and safe pinout 
     ],
   });
 
-  assert.ok(ino.includes('Gulf STEM Studio'));
+  assert.ok(ino.includes('Arab Gulf STEM Lab'));
   assert.ok(ino.includes('esp32:esp32:esp32'));
   assert.ok(ino.includes('HC-SR04 ECHO -> GPIO19 (via 1kΩ/2kΩ)'));
   assert.ok(ino.includes('void setup() {}'));

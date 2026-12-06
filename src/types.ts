@@ -170,7 +170,7 @@ export interface GulfProject {
   /** Physics / maths principle shown in the brief */
   physicsFocus?: { title: BilingualText; formula: string; explanation: BilingualText };
   /** Second-language companion code (e.g. Python pyserial telemetry node) */
-  companionCode?: { language: 'python'; title: BilingualText; code: string };
+  companionCode?: { language: 'python' | 'cpp'; title: BilingualText; code: string; filename?: string };
 }
 
 /* ---------- Lab & Component Safety Encyclopedia (interactive cards) ---------- */

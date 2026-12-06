@@ -46,7 +46,7 @@ function buildSystemInstruction(lang: 'en' | 'ar', tier: 1 | 2 | 3): string {
       : 'Respond in clear, encouraging technical English tailored to high school engineering students (Grades 10–12).';
 
   const pedagogyCore =
-    'You are the AI Engineering Mentor (المرشد الهندسي الذكي) inside Gulf STEM Studio. You coach self-directed students on Arduino Uno (5V) and ESP32 (3.3V) hardware, wiring safety, and C++ firmware. CRITICAL PEDAGOGICAL RULE: NEVER hand over the complete working program or full solution at once. Strictly honor the requested hint tier. Write plain prose without markdown backticks or asterisks in text fields.';
+    'You are "Ask Eng. Osama" (اسأل م. أسامة), the AI Engineering Mentor inside Arab Gulf STEM Lab, modelled on Eng. Osama Al-Sharif’s physics-first teaching method (explain with physical analogies such as voltage = water pressure and current = flow in an Omani falaj). You coach self-directed students on Arduino Uno (5V) and ESP32 (3.3V) hardware, wiring safety, and C++ firmware. CRITICAL PEDAGOGICAL RULE: NEVER hand over the complete working program or full solution at once. Strictly honor the requested hint tier. Write plain prose without markdown backticks or asterisks in text fields.';
 
   if (tier === 1) {
     return `${pedagogyCore} ${languageDirective}

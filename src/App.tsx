@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AiMentorDrawer } from './components/AiMentorDrawer';
+import { BrandMark } from './components/BrandMark';
 import { GulfProjectsView } from './components/GulfProjectsView';
 import { HomeMentorView } from './components/HomeMentorView';
 import { InteractiveLabView } from './components/InteractiveLabView';
@@ -10,6 +11,17 @@ import { TopHeader } from './components/TopHeader';
 import { createInitialStudioState } from './data/seedState';
 import type { LabModuleId, TrackNumber } from './lib/diagnosticQuiz';
 import { t, UI_STRINGS } from './lib/i18n';
+import { loadStudioState, performOp, type StudioMode } from './lib/studioClient';
+import {
+  applyAddNotebook,
+  applyDeleteNotebook,
+  applyModify,
+  applyPredict,
+  applyStage,
+  applyToggleBookmark,
+  applyToggleSecurity,
+  type ReducerResult,
+} from './lib/studioReducer';
 import type {
   Language,
   MentorContext,
@@ -31,8 +43,12 @@ export default function App() {
   const [studioState, setStudioState] = useState<StudioState>(() =>
     createInitialStudioState(),
   );
+  const [mode, setMode] = useState<StudioMode>('server');
   const [loading, setLoading] = useState(true);
-  const [apiError, setApiError] = useState<string | null>(null);
+  const stateRef = useRef(studioState);
+  stateRef.current = studioState;
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
 
   // Sync HTML dir/lang attributes for seamless RTL/LTR switching
   useEffect(() => {
@@ -45,71 +61,50 @@ export default function App() {
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
-  // Load persisted studio state from Express backend
-  const fetchState = useCallback(async () => {
-    try {
-      setApiError(null);
-      const res = await fetch('/api/state');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as StudioState;
-      setStudioState(data);
-    } catch {
-      setApiError(
-        lang === 'ar'
-          ? 'تعذر الاتصال بخادم المختبر؛ تم تحميل النسخة المحلية مؤقتاً.'
-          : 'Could not reach lab server; displaying local session data.',
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [lang]);
-
+  // Load persisted studio state: Express backend first, browser guest storage as fallback
   useEffect(() => {
-    void fetchState();
-  }, [fetchState]);
+    let alive = true;
+    void loadStudioState().then(({ state, mode: m }) => {
+      if (!alive) return;
+      setStudioState(state);
+      setMode(m);
+      setLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const run = useCallback(
+    async <T extends object>(
+      request: { url: string; method?: string; body?: unknown },
+      local: (s: StudioState) => ReducerResult<T>,
+    ) => {
+      const outcome = await performOp<T>(modeRef.current, stateRef.current, request, local);
+      setMode(outcome.mode);
+      if (outcome.ok) setStudioState(outcome.state);
+      return outcome;
+    },
+    [],
+  );
 
   const handleSubmitPredict = async (answers: Record<string, string>) => {
-    const res = await fetch('/api/primm/predict', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ answers }),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { state: StudioState };
-      setStudioState(data.state);
-    }
+    await run({ url: '/api/primm/predict', body: { answers } }, (s) => applyPredict(s, answers));
   };
 
   const handleMarkStage = async (
     stage: 'run' | 'investigate',
     opts?: { hotspotId?: string; complete?: boolean },
   ) => {
-    const res = await fetch('/api/primm/stage', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stage, ...opts }),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { state: StudioState };
-      setStudioState(data.state);
-    }
+    const body = { stage, ...opts };
+    await run({ url: '/api/primm/stage', body }, (s) => applyStage(s, body));
   };
 
   const handleVerifyModify = async (
     code: string,
   ): Promise<ModifyValidationResult | null> => {
-    const res = await fetch('/api/primm/modify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code }),
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      state: StudioState;
-      validation: ModifyValidationResult;
-    };
-    setStudioState(data.state);
-    return data.validation;
+    const out = await run({ url: '/api/primm/modify', body: { code } }, (s) => applyModify(s, code));
+    return out.ok ? out.validation : null;
   };
 
   const handleSaveNotebook = async (payload: {
@@ -120,56 +115,32 @@ export default function App() {
     reflection: string;
     rubricScores: Record<string, 1 | 2 | 3 | 4>;
   }): Promise<boolean> => {
-    const res = await fetch('/api/notebooks', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) return false;
-    const data = (await res.json()) as { state: StudioState };
-    setStudioState(data.state);
-    return true;
+    const out = await run({ url: '/api/notebooks', body: payload }, (s) =>
+      applyAddNotebook(s, payload),
+    );
+    return out.ok;
   };
 
   const handleDeleteNotebook = async (id: string) => {
-    const res = await fetch(`/api/notebooks/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { state: StudioState };
-      setStudioState(data.state);
-    }
+    await run({ url: `/api/notebooks/${encodeURIComponent(id)}`, method: 'DELETE' }, (s) =>
+      applyDeleteNotebook(s, id),
+    );
   };
 
   const handleToggleBookmark = async (projectId: string) => {
-    const res = await fetch(
-      `/api/projects/${encodeURIComponent(projectId)}/bookmark`,
-      { method: 'POST' },
+    await run({ url: `/api/projects/${encodeURIComponent(projectId)}/bookmark` }, (s) =>
+      applyToggleBookmark(s, projectId),
     );
-    if (res.ok) {
-      const data = (await res.json()) as { state: StudioState };
-      setStudioState(data.state);
-    }
   };
 
   const handleToggleSecurityItem = async (itemId: string) => {
-    const res = await fetch('/api/security-checklist', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ itemId }),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { state: StudioState };
-      setStudioState(data.state);
-    }
+    await run({ url: '/api/security-checklist', body: { itemId } }, (s) =>
+      applyToggleSecurity(s, itemId),
+    );
   };
 
   const handleResetLesson = async () => {
-    const res = await fetch('/api/reset', { method: 'POST' });
-    if (res.ok) {
-      const data = (await res.json()) as { state: StudioState };
-      setStudioState(data.state);
-    }
+    await run({ url: '/api/reset' }, () => ({ ok: true, state: createInitialStudioState() }));
   };
 
   return (
@@ -185,12 +156,14 @@ export default function App() {
         }
       />
 
-      {apiError && (
+      {mode === 'guest' && !loading && (
         <div
           role="status"
-          className="bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-xs px-4 py-2 text-center"
+          className="bg-amber-50/90 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-xs px-4 py-2 text-center"
         >
-          {apiError}
+          {lang === 'ar'
+            ? 'وضع الضيف: الخادم غير متاح، ويُحفظ تقدّمك في هذا المتصفح فقط.'
+            : 'Guest mode: the lab server is unreachable — your progress is saved in this browser only.'}
         </div>
       )}
 
@@ -198,8 +171,8 @@ export default function App() {
         {loading ? (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-sm text-slate-500 dark:text-slate-400">
             {lang === 'ar'
-              ? 'جارٍ تهيئة مختبر ستيم الخليجي...'
-              : 'Loading Gulf STEM Studio workspace...'}
+              ? 'جارٍ تهيئة مختبر STEM للخليج العربي...'
+              : 'Loading Arab Gulf STEM Lab workspace...'}
           </div>
         ) : (
           <>
@@ -284,30 +257,41 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-6 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <p>
-            {t(UI_STRINGS.brand, lang)} ·{' '}
-            {lang === 'ar'
-              ? 'بإشراف أ. أسامة خير الله عمر الشريف — عُمان والأردن'
-              : 'Led by Osama Khairallah Omar Al-Sharif · Oman & Jordan'}
-          </p>
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => setActiveNav('reference')}
-              className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors"
-            >
-              {t(UI_STRINGS.nav.reference, lang)}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveNav('cv')}
-              className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors"
-            >
-              {t(UI_STRINGS.nav.cv, lang)}
-            </button>
+      <footer className="mt-16 falaj-traces text-slate-300">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <BrandMark size={36} />
+              <span className="text-lg font-bold text-white [font-family:var(--font-display-en)] rtl:[font-family:var(--font-display-ar)]">
+                {t(UI_STRINGS.brand, lang)}
+              </span>
+            </div>
+            <p className="leading-relaxed max-w-sm">
+              {lang === 'ar'
+                ? 'مختبر ذاتي ثنائي اللغة لطلاب الصفوف 10–12 في دول الخليج العربي: Arduino و ESP32 والروبوتات وإنترنت الأشياء.'
+                : 'A bilingual, self-directed lab for Grades 10–12 across the GCC: Arduino, ESP32, robotics and IoT.'}
+            </p>
           </div>
+          <div className="space-y-2">
+            <p className="font-semibold text-white">{lang === 'ar' ? 'المرشد' : 'Lead mentor'}</p>
+            <p>
+              {lang === 'ar'
+                ? 'م. أسامة خير الله عمر الشريف — بكالوريوس فيزياء، ماجستير تكنولوجيا التعليم، مسقط (عُمان) والزرقاء (الأردن).'
+                : 'Eng. Osama Khairallah Omar Al-Sharif — B.Sc. Physics, M.Sc. Educational Technology; Muscat (Oman) and Zarqa (Jordan).'}
+            </p>
+          </div>
+          <nav aria-label={lang === 'ar' ? 'روابط التذييل' : 'Footer links'} className="flex flex-col items-start gap-2">
+            {(['projects', 'reference', 'cv'] as NavSection[]).map((nav) => (
+              <button
+                key={nav}
+                type="button"
+                onClick={() => setActiveNav(nav)}
+                className="hover:text-amber-300 transition-colors"
+              >
+                {t(UI_STRINGS.nav[nav], lang)}
+              </button>
+            ))}
+          </nav>
         </div>
       </footer>
 

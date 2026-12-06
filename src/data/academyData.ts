@@ -68,12 +68,12 @@ export const ACADEMY_IMAGES = {
 
 export const MENTOR_PROFILE = {
   academyName: {
-    en: 'Osama Al-Sharif STEM Academy',
-    ar: 'أكاديمية أسامة الشريف للابتكار والروبوتات',
+    en: 'Arab Gulf STEM Lab',
+    ar: 'مختبر STEM للخليج العربي',
   },
   shortBrand: {
-    en: 'Osama Al-Sharif STEM',
-    ar: 'أكاديمية أسامة الشريف',
+    en: 'Arab Gulf STEM Lab',
+    ar: 'مختبر STEM الخليجي',
   },
   fullName: {
     en: 'Osama Khairallah Omar Al-Sharif',
@@ -84,8 +84,8 @@ export const MENTOR_PROFILE = {
     ar: 'أخصائي الذكاء الاصطناعي والروبوتات وتكنولوجيا التعليم · مرشد STEM للصفوف 10–12',
   },
   bio: {
-    en: 'Combining a B.Sc. in Physics (Zarqa Private University) and an M.Sc. in Educational Technology & E-Learning (Al al-Bayt University) with 20+ years of science and robotics lab leadership in Oman and Jordan. Designed for Arab Gulf high school students to master circuits, Arduino C++, Python/ROS, 3.3V ESP32 IoT, MIT App Inventor, 3D printing, and Edge AI independently.',
-    ar: 'يجمع بين بكالوريوس الفيزياء (جامعة الزرقاء الأهلية) وماجستير تكنولوجيا التعليم والتعلم الإلكتروني (جامعة آل البيت) مع خبرة تتجاوز 20 عاماً في قيادة مختبرات العلوم والروبوتات في سلطنة عُمان والأردن. صُممت الأكاديمية لتمكين طلاب المرحلة الثانوية في الخليج العربي من إتقان الدوائر الكهربائية و Arduino C++ و Python/ROS و ESP32 و MIT App Inventor والطباعة ثلاثية الأبعاد والذكاء الطرفي ذاتياً.',
+    en: 'Combining a B.Sc. in Physics (Zarqa Private University, 2001) and an M.Sc. in Educational Technology & E-Learning (Al al-Bayt University, 2012) with 20+ years of science and robotics lab leadership in Oman and Jordan. Designed for Arab Gulf high school students to master circuits, Arduino C++, Python/ROS, 3.3V ESP32 IoT, MIT App Inventor, 3D printing, and Edge AI independently.',
+    ar: 'يجمع بين بكالوريوس الفيزياء (جامعة الزرقاء الأهلية، 2001) وماجستير تكنولوجيا التعليم والتعلم الإلكتروني (جامعة آل البيت، 2012) مع خبرة تتجاوز 20 عاماً في قيادة مختبرات العلوم والروبوتات في سلطنة عُمان والأردن. صُمم المختبر لتمكين طلاب المرحلة الثانوية في الخليج العربي من إتقان الدوائر الكهربائية و Arduino C++ و Python/ROS و ESP32 و MIT App Inventor والطباعة ثلاثية الأبعاد والذكاء الطرفي ذاتياً.',
   },
   youtubeChannelName: 'Osama El Sharief',
   youtubeChannelUrl: 'https://www.youtube.com/results?search_query=Osama+El+Sharief+Arduino+Robotics',
@@ -94,13 +94,13 @@ export const MENTOR_PROFILE = {
       id: 'cred-award',
       metric: { en: '2nd Place · 2024', ar: 'المركز الثاني · 2024' },
       label: { en: 'Arab Embedded Systems Competition', ar: 'المسابقة العربية للأنظمة المدمجة' },
-      detail: { en: 'Regional embedded engineering recognition', ar: 'تميّز إقليمي في هندسة الأنظمة المدمجة' },
+      detail: { en: 'Supervised the Python-controlled Smart Auto-Irrigation team', ar: 'الإشراف على فريق نظام الري الذكي المتحكَّم به عبر Python' },
     },
     {
       id: 'cred-aramco',
       metric: { en: 'Certified', ar: 'معتمد' },
       label: { en: 'Aramco Incubator', ar: 'حاضنة أرامكو للابتكار' },
-      detail: { en: 'Innovation & technical mentorship', ar: 'الابتكار والإرشاد التقني الهندسي' },
+      detail: { en: 'Engineering for Youth & Practical Electronics', ar: 'الهندسة للشباب والإلكترونيات العملية' },
     },
     {
       id: 'cred-limerick',
@@ -112,7 +112,7 @@ export const MENTOR_PROFILE = {
       id: 'cred-exp',
       metric: { en: '20+ Years', ar: '+20 عاماً' },
       label: { en: 'Physics & Robotics Lab Supervision', ar: 'إشراف مختبرات الفيزياء والروبوتات' },
-      detail: { en: 'Oman (Muscat) & Jordan (Zarqa)', ar: 'سلطنة عُمان (مسقط) والأردن (الزرقاء)' },
+      detail: { en: 'Tajheez Private School (Muscat) & Omariya Schools (Zarqa)', ar: 'مدرسة التجهيز العلمي الخاصة (مسقط) ومدارس العمرية (الزرقاء)' },
     },
   ] as CredentialItem[],
 };
@@ -360,8 +360,8 @@ server.send(200, "application/json", json);`,
       ar: 'المسار 4 · مشاريع التخرج الخليجية والطباعة ثلاثية الأبعاد والذكاء الطرفي',
     },
     subtitle: {
-      en: 'CAD / 3D-Printed IP65 Enclosures, OpenCV / TinyML Edge AI & GCC Sustainability Systems',
-      ar: 'تصميم الأغلفة بالطباعة ثلاثية الأبعاد، مفاهيم OpenCV و TinyML، وهندسة الاستدامة في دول الخليج',
+      en: 'CAD / 3D-Printed IP65 Enclosures, CoSpaces VR Digital Twins, OpenCV / TinyML Edge AI & GCC Sustainability Systems',
+      ar: 'تصميم الأغلفة بالطباعة ثلاثية الأبعاد، التوائم الرقمية بالواقع الافتراضي CoSpaces، مفاهيم OpenCV و TinyML، وهندسة الاستدامة في دول الخليج',
     },
     stackSummary: 'PETG/ASA 3D CAD · OpenCV / TinyML · 10 µA Deep Sleep · GCC Field Systems',
     voltageBadge: 'Multi-Rail Solar',
@@ -423,6 +423,18 @@ dust_alert = contrast_score < 28.0  # Triggers ESP32 dry-wiper robot pass
         status: 'guided',
         skills: ['Thermal CAD', 'OpenCV Vision', 'TinyML Classification'],
       },
+      {
+        id: 'T4-M4',
+        code: 'T4.4',
+        title: {
+          en: 'CoSpaces VR Digital Twin & Competition Pitch Documentation',
+          ar: 'التوأم الرقمي بالواقع الافتراضي CoSpaces وتوثيق العرض التنافسي',
+        },
+        hardware: 'CoSpaces Edu · Tinkercad Export · Battery-Life Budget Sheet',
+        durationMin: 60,
+        status: 'guided',
+        skills: ['VR Digital Twin', 'Battery-Life Energy Calc', 'STEM Pitch'],
+      },
     ],
   },
 ];
@@ -437,8 +449,8 @@ export const OSAMA_PHYSICS_TIPS: Record<
       ar: 'نصيحة أسامة في الفيزياء والمختبر · فكّر كفيزيائي قبل كتابة الشيفرة',
     },
     body: {
-      en: 'In 20+ years of physics labs, the fastest way to debug any Arduino sensor is predicting the voltage node first. Because the LDR sits on the 5V top leg, higher darkness increases R_LDR and pulls A0 voltage DOWN—never guess the direction of analogRead().',
-      ar: 'من خبرة تتجاوز 20 عاماً في مختبرات الفيزياء: أسرع طريقة لتصحيح أي مجس Arduino هي توقّع جهد العقدة أولاً. بما أن LDR في الطرف العلوي 5V، فزيادة الظلام ترفع R_LDR وتخفض جهد A0 نحو الصفر.',
+      en: 'Picture an Omani falaj: voltage is the water pressure (the height of the source), current is the flow along the channel, and a resistor is a narrow stone section that slows the flow. Predict the voltage node first — because the LDR sits on the 5V top leg, more darkness raises R_LDR (a narrower channel) and pulls A0 voltage DOWN. Never guess the direction of analogRead().',
+      ar: 'تخيّل فلجاً عُمانياً: الجهد هو ضغط الماء (ارتفاع المنبع)، والتيار هو تدفّق الماء في الساقية، والمقاومة جزء ضيّق من القناة يبطئ التدفق. توقّع جهد العقدة أولاً — بما أن LDR في الطرف العلوي 5V، فزيادة الظلام ترفع R_LDR (قناة أضيق) وتخفض جهد A0. لا تخمّن اتجاه قراءة analogRead() أبداً.',
     },
     formula: 'V_A0 = 5.0V × [10kΩ / (R_LDR + 10kΩ)]',
   },
@@ -568,8 +580,8 @@ export const MENTOR_CAREER_TIMELINE: CareerTimelineItem[] = [
     id: 'career-award-2024',
     period: '2024',
     role: {
-      en: '2nd Place Winner — Arab Embedded Systems Competition',
-      ar: 'الفائز بالمركز الثاني — المسابقة العربية للأنظمة المدمجة',
+      en: '2nd Place — Arab Embedded Systems Competition (Supervisor)',
+      ar: 'المركز الثاني — المسابقة العربية للأنظمة المدمجة (مشرفاً)',
     },
     institution: {
       en: 'Arab Embedded Systems Competition (Regional Engineering Distinction)',
@@ -582,8 +594,8 @@ export const MENTOR_CAREER_TIMELINE: CareerTimelineItem[] = [
     category: 'award',
     highlights: [
       {
-        en: 'Recognized across regional embedded systems innovators for real-world microcontroller architecture, sensor safety, and applied STEM engineering.',
-        ar: 'تكريم إقليمي بين مبتكري الأنظمة المدمجة لبناء معماريات متحكمات دقيقة موثوقة ومشاريع STEM تطبيقية.',
+        en: 'Supervised the student team behind a Python-controlled Smart Auto-Irrigation System powered by Arduino — now the platform’s flagship capstone case study.',
+        ar: 'أشرف على الفريق الطلابي الذي صمّم نظام الري الذكي التلقائي بـ Arduino والمتحكَّم به عبر Python — وهو اليوم مشروع التخرج الرئيسي في المنصة.',
       },
     ],
   },
@@ -596,7 +608,7 @@ export const MENTOR_CAREER_TIMELINE: CareerTimelineItem[] = [
     },
     institution: {
       en: 'Tajheez Private School',
-      ar: 'مدرسة التجهيز الخاصة',
+      ar: 'مدرسة التجهيز العلمي الخاصة',
     },
     location: {
       en: 'Muscat, Sultanate of Oman',
@@ -636,25 +648,25 @@ export const MENTOR_CAREER_TIMELINE: CareerTimelineItem[] = [
         ar: 'مسيرة تمتد لأكثر من 20 عاماً في دمج مختبرات الفيزياء التجريبية مع تكنولوجيا التعليم والتعلم الاستقصائي والإلكترونيات العملية.',
       },
       {
-        en: 'Trained educators in digital learning integration through Intel Teach and British Council STEM methodologies.',
+        en: 'Trained educators in digital learning integration through Intel Teach Essentials and British Council ICT in Education methodologies.',
         ar: 'تدريب المعلمين على دمج التعليم الرقمي عبر برامج Intel Teach والمجلس الثقافي البريطاني (British Council).',
       },
     ],
   },
   {
     id: 'edu-msc',
-    period: 'M.Sc. Degree',
+    period: '2012 · M.Sc.',
     role: {
       en: 'Master of Science in Educational Technology & E-Learning',
       ar: 'ماجستير في تكنولوجيا التعليم والتعلم الإلكتروني',
     },
     institution: {
-      en: 'Al al-Bayt University',
-      ar: 'جامعة آل البيت',
+      en: 'Al al-Bayt University (2012)',
+      ar: 'جامعة آل البيت (2012)',
     },
     location: {
-      en: 'Jordan',
-      ar: 'الأردن',
+      en: 'Mafraq, Jordan',
+      ar: 'المفرق، الأردن',
     },
     category: 'education',
     highlights: [
@@ -666,14 +678,14 @@ export const MENTOR_CAREER_TIMELINE: CareerTimelineItem[] = [
   },
   {
     id: 'edu-bsc',
-    period: 'B.Sc. Degree',
+    period: '2001 · B.Sc.',
     role: {
       en: 'Bachelor of Science in Physics',
       ar: 'بكالوريوس في الفيزياء',
     },
     institution: {
-      en: 'Zarqa Private University',
-      ar: 'جامعة الزرقاء الأهلية',
+      en: 'Zarqa Private University (2001)',
+      ar: 'جامعة الزرقاء الأهلية (2001)',
     },
     location: {
       en: 'Zarqa, Jordan',
@@ -697,8 +709,8 @@ export const MENTOR_CERTIFICATIONS: MentorCertification[] = [
       ar: 'المسابقة العربية للأنظمة المدمجة',
     },
     title: {
-      en: '2nd Place Regional Award Winner',
-      ar: 'جائزة المركز الثاني إقليمياً',
+      en: '2nd Place — Supervised Smart Auto-Irrigation Team',
+      ar: 'المركز الثاني — الإشراف على فريق نظام الري الذكي',
     },
     year: '2024',
     domain: { en: 'Embedded Systems', ar: 'الأنظمة المدمجة' },
@@ -710,10 +722,10 @@ export const MENTOR_CERTIFICATIONS: MentorCertification[] = [
       ar: 'حاضنة أرامكو للابتكار',
     },
     title: {
-      en: 'Certified Innovation & Entrepreneurship Mentor',
-      ar: 'شهادة الابتكار والإرشاد التقني المعتمدة',
+      en: 'Engineering for Youth & Practical Electronics',
+      ar: 'الهندسة للشباب والإلكترونيات العملية',
     },
-    year: 'GCC',
+    year: 'Certified',
     domain: { en: 'EdTech & Innovation', ar: 'الابتكار وتقنية التعليم' },
   },
   {
@@ -736,8 +748,8 @@ export const MENTOR_CERTIFICATIONS: MentorCertification[] = [
       ar: 'برنامج إنتل للتعليم (Intel Teach)',
     },
     title: {
-      en: 'Intel Teach Program Certified Educator',
-      ar: 'مدرب ومعلم معتمد في برنامج Intel Teach',
+      en: 'Intel Teach Essentials',
+      ar: 'برنامج إنتل للتعليم — الأساسيات (Intel Teach Essentials)',
     },
     year: 'EdTech',
     domain: { en: 'Digital Pedagogy', ar: 'التعليم الرقمي' },
@@ -749,8 +761,8 @@ export const MENTOR_CERTIFICATIONS: MentorCertification[] = [
       ar: 'المجلس الثقافي البريطاني (British Council)',
     },
     title: {
-      en: 'STEM Inquiry & Core Skills Pedagogy',
-      ar: 'تطوير مهارات التدريس الاستقصائي في STEM',
+      en: 'ICT in Education',
+      ar: 'تكنولوجيا المعلومات والاتصالات في التعليم',
     },
     year: 'STEM',
     domain: { en: 'Global Pedagogy', ar: 'القيادة التربوية' },

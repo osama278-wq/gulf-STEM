@@ -581,8 +581,8 @@ void loop() {
       ar: 'معالجة تراكم الغبار الصحراوي على محطات الطاقة الشمسية الخليجية',
     },
     gulfProblem: {
-      en: 'Fine desert dust (soiling) cuts Gulf photovoltaic output by 15–35% within days of a shamal windstorm. Cleaning on a fixed schedule wastes battery power; a dual-LDR soiling ratio triggers dry wiping only when needed.',
-      ar: 'يخفض الغبار الصحراوي إنتاج الألواح الشمسية بنسبة 15–35% بعد الرياح؛ حساب نسبة التغبّر عبر LDR مزدوج يشغّل المسّاحة فقط عند الحاجة.',
+      en: 'Fine desert dust (soiling) cuts Gulf photovoltaic output by 15–30% within days of a shamal windstorm. Cleaning on a fixed schedule wastes battery power; a dual-LDR soiling ratio triggers dry wiping only when needed.',
+      ar: 'يخفض الغبار الصحراوي إنتاج الألواح الشمسية بنسبة 15–30% بعد الرياح؛ حساب نسبة التغبّر عبر LDR مزدوج يشغّل المسّاحة فقط عند الحاجة.',
     },
     summary: {
       en: 'Compares a reference clean-glass LDR (GPIO34) against a panel-surface LDR (GPIO35) on ESP32 ADC1; when soiling attenuation reaches ≥15% in daylight, drives a 7.4V L298N differential-drive wiper and logs before/after recovery curves.',

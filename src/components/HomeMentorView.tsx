@@ -27,6 +27,7 @@ import {
 } from '../lib/diagnosticQuiz';
 import { GULF_PROJECTS } from '../data/curriculum';
 import { t } from '../lib/i18n';
+import { computeXp } from '../lib/xp';
 import type { Language, NavSection, StudioState } from '../types';
 import { BidiText } from './BidiText';
 
@@ -45,7 +46,6 @@ export const HomeMentorView: React.FC<HomeMentorViewProps> = ({
   onSelectTrack,
   onLaunchLab,
 }) => {
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [kitImgFailed, setKitImgFailed] = useState(false);
   const [diagnosticOpen, setDiagnosticOpen] = useState(false);
   const [diagAnswers, setDiagAnswers] = useState<Record<string, string>>({});
@@ -55,6 +55,7 @@ export const HomeMentorView: React.FC<HomeMentorViewProps> = ({
   const [diagError, setDiagError] = useState('');
 
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const xp = computeXp(state);
 
   const primmDone = [
     state.primm.predictSubmitted,
@@ -78,127 +79,148 @@ export const HomeMentorView: React.FC<HomeMentorViewProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 space-y-12">
-      {/* Hero Banner: Osama Al-Sharif STEM Academy Showcase */}
+      {/* Hero: Arab Gulf STEM Lab — falaj channels become circuit traces */}
       <section className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Editorial Copy & Primary Actions */}
-          <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                <span className="font-semibold text-teal-700 dark:text-teal-400">
-                  {lang === 'ar'
-                    ? 'الصفوف 10–12 · التعلم الذاتي للروبوتات والذكاء الاصطناعي'
-                    : 'Grades 10–12 · Self-Directed Gulf STEM & Robotics Academy'}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {lang === 'ar' ? 'عُمان والأردن والخليج' : 'Oman · Jordan · GCC'}
-                </span>
-              </div>
+        <div className="falaj-traces relative overflow-hidden rounded-[28px] border border-slate-800 text-white">
+          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 lg:p-12 items-center">
+            <div className="lg:col-span-7 space-y-6">
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs sm:text-sm text-slate-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" aria-hidden="true" />
+                {lang === 'ar'
+                  ? 'للصفوف 10–12 في دول الخليج العربي'
+                  : 'For Grades 10–12 across the Arab Gulf'}
+              </p>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.16] [text-wrap:balance]">
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.6rem] font-extrabold tracking-tight leading-[1.05] [text-wrap:balance]">
                 {t(MENTOR_PROFILE.academyName, lang)}
               </h1>
 
-              <div className="space-y-2">
-                <p className="text-base sm:text-lg font-semibold text-slate-800 dark:text-slate-100">
-                  {t(MENTOR_PROFILE.fullName, lang)}
-                </p>
-                <p className="text-xs sm:text-sm font-medium text-amber-700 dark:text-amber-400">
-                  <BidiText text={t(MENTOR_PROFILE.roleTitle, lang)} lang={lang} />
-                </p>
-                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl pt-1">
-                  <BidiText text={t(MENTOR_PROFILE.bio, lang)} lang={lang} />
-                </p>
+              <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-xl">
+                {lang === 'ar'
+                  ? 'تعلّم بناء الأنظمة التي يحتاجها الخليج — من فيزياء الدوائر إلى أنظمة ESP32 المتصلة — بالسرعة التي تناسبك، بالعربية أو الإنجليزية.'
+                  : 'Learn to build the machines the Gulf needs — from circuit physics to connected ESP32 systems — at your own pace, in Arabic or English.'}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDiagnosticOpen(true);
+                    setDiagError('');
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold transition-colors whitespace-nowrap"
+                >
+                  <Compass className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{lang === 'ar' ? 'اكتشف مسارك في 5 أسئلة' : 'Find your track in 5 questions'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onLaunchLab('lamp')}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/25 hover:border-white/60 hover:bg-white/5 text-white text-sm font-semibold transition-colors whitespace-nowrap"
+                >
+                  <Play className="w-4 h-4 shrink-0 text-teal-300" aria-hidden="true" />
+                  <span>{lang === 'ar' ? 'افتح مختبر PRIMM' : 'Open the PRIMM lab'}</span>
+                </button>
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setDiagnosticOpen(true);
-                  setDiagError('');
-                }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-slate-950 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
-              >
-                <Compass className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>
-                  {lang === 'ar'
-                    ? 'اختبار تحديد المسار السريع'
-                    : 'Quick-Start Track Diagnostic'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onLaunchLab('lamp')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-teal-600 dark:hover:border-teal-400 text-slate-800 dark:text-slate-100 text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
-              >
-                <Play className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" aria-hidden="true" />
-                <span>
-                  {lang === 'ar' ? 'ادخل المختبر التفاعلي PRIMM' : 'Open PRIMM Lab'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('cv')}
-                className="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0"
-              >
-                <span>
-                  {lang === 'ar' ? 'السيرة الذاتية والإنجازات' : 'Full Mentor CV'}
-                </span>
-                <ArrowIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          {/* Documentary Editorial Lab Photograph */}
-          <div className="lg:col-span-5 relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 min-h-[280px] lg:min-h-[340px]">
-            {!heroImgFailed ? (
-              <img
-                src={ACADEMY_IMAGES.heroLab}
-                alt={
-                  lang === 'ar'
-                    ? 'مختبر أسامة الشريف للروبوتات والأنظمة المدمجة مع لوحة Arduino و ESP32 وراسم الإشارة'
-                    : 'Osama Al-Sharif STEM Academy innovation workbench with Arduino Uno, ESP32, 3D-printed inspection rover, and PWM oscilloscope'
-                }
-                referrerPolicy="no-referrer"
-                onError={() => setHeroImgFailed(true)}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-slate-950 text-slate-300 gap-3">
-                <Cpu className="w-10 h-10 text-teal-400" aria-hidden="true" />
-                <p className="text-sm font-semibold">
-                  {t(MENTOR_PROFILE.academyName, lang)}
-                </p>
-              </div>
-            )}
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/90 to-transparent pt-20 pb-5 px-5 text-white">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div className="space-y-1 text-start">
-                  <p className="text-xs font-mono font-medium text-teal-300">
-                    <bdi dir="ltr">B.Sc. Physics · M.Sc. EdTech · 2024 Embedded Award</bdi>
-                  </p>
-                  <p className="text-sm font-semibold text-white">
-                    {lang === 'ar'
-                      ? 'من فيزياء الدوائر إلى الروبوتات والذكاء الطرفي'
-                      : 'From Circuit Physics to Robotics & Edge AI'}
-                  </p>
+              {/* Student XP milestone */}
+              <div className="max-w-md rounded-2xl border border-white/10 bg-white/[0.04] p-4 space-y-2.5">
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="font-semibold text-white">{t(xp.current.title, lang)}</span>
+                  <span dir="ltr" className="font-mono text-amber-300 tabular-nums">{xp.xp} XP</span>
                 </div>
+                <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div className="h-full rounded-full bg-gradient-to-r from-teal-400 to-amber-400 rtl:bg-gradient-to-l" style={{ width: `${xp.progressPct}%` }} />
+                </div>
+                <p className="text-xs text-slate-300">
+                  {xp.next
+                    ? lang === 'ar'
+                      ? `${xp.next.xp - xp.xp} XP حتى مستوى «${xp.next.title.ar}»`
+                      : `${xp.next.xp - xp.xp} XP to ${xp.next.title.en}`
+                    : lang === 'ar'
+                    ? 'وصلت إلى أعلى مستوى — أنت مبتكر الخليج!'
+                    : 'Top milestone reached — you are a Gulf Innovator.'}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-300 pt-1">
+                <span>
+                  {lang === 'ar' ? 'بإشراف ' : 'Led by '}
+                  <span className="font-semibold text-white">{t(MENTOR_PROFILE.fullName, lang)}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('cv')}
+                  className="inline-flex items-center gap-1 font-semibold text-teal-300 hover:text-teal-200"
+                >
+                  {lang === 'ar' ? 'السيرة والإنجازات' : 'Mentor profile'}
+                  <ArrowIcon className="w-4 h-4" aria-hidden="true" />
+                </button>
                 <a
                   href={MENTOR_PROFILE.youtubeChannelUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900/80 hover:bg-slate-800 border border-white/20 backdrop-blur-sm text-xs font-semibold text-white transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 hover:text-white"
                 >
-                  <Youtube className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
+                  <Youtube className="w-4 h-4 text-amber-300" aria-hidden="true" />
                   <span dir="ltr">Osama El Sharief</span>
-                  <ExternalLink className="w-3 h-3 opacity-80" aria-hidden="true" />
+                  <ExternalLink className="w-3 h-3 opacity-70" aria-hidden="true" />
                 </a>
               </div>
+            </div>
+
+            {/* Signature illustration: mountain aquifer → falaj → circuit pins */}
+            <div className="lg:col-span-5" dir="ltr">
+              <svg
+                viewBox="0 0 440 380"
+                className="w-full h-auto"
+                role="img"
+                aria-label={
+                  lang === 'ar'
+                    ? 'رسم: قناة فلج تنحدر من الجبل وتتفرع إلى مسارات دائرة كهربائية تنتهي بمنافذ المتحكم'
+                    : 'Illustration: a falaj channel flows down from the mountain and branches into circuit traces ending at microcontroller pins'
+                }
+              >
+                <defs>
+                  <linearGradient id="hero-mtn" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#1488bb" stopOpacity="0.55" />
+                    <stop offset="1" stopColor="#1488bb" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {/* Hajar mountains & mother well */}
+                <path d="M0 120 L60 52 L96 88 L142 30 L196 96 L232 70 L280 120 Z" fill="url(#hero-mtn)" />
+                <circle cx="142" cy="96" r="9" fill="none" stroke="#6cc1e3" strokeWidth="2" />
+                <circle cx="142" cy="96" r="3" fill="#ffffff" />
+
+                {/* Main channel (falaj) */}
+                <path id="falaj-main" d="M142 105 C142 150 96 160 96 200 S150 250 210 250 L300 250" fill="none" stroke="#35a4d2" strokeWidth="7" strokeLinecap="round" opacity="0.35" />
+                <path d="M142 105 C142 150 96 160 96 200 S150 250 210 250 L300 250" fill="none" stroke="#a6dbf0" strokeWidth="3" strokeLinecap="round" className="falaj-flow" />
+
+                {/* Branches become PCB traces (right angles) */}
+                <path d="M210 250 L210 300 L300 300" fill="none" stroke="#35a4d2" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M170 236 L170 190 L300 190" fill="none" stroke="#35a4d2" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M250 250 L250 345 L300 345" fill="none" stroke="#35a4d2" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+
+                {/* Microcontroller edge with pins */}
+                <rect x="318" y="138" width="104" height="230" rx="12" fill="#0d1528" stroke="#2a3654" strokeWidth="2" />
+                <text x="370" y="162" textAnchor="middle" fill="#929cb2" fontSize="11" fontFamily="IBM Plex Mono">ESP32</text>
+                {[
+                  { y: 190, label: 'GPIO34' },
+                  { y: 250, label: 'A0' },
+                  { y: 300, label: 'D7' },
+                  { y: 345, label: '3V3' },
+                ].map((p) => (
+                  <g key={p.label}>
+                    <line x1="300" y1={p.y} x2="318" y2={p.y} stroke="#f2b33d" strokeWidth="3" />
+                    <circle cx="300" cy={p.y} r="6.5" fill="#f2b33d" />
+                    <text x="330" y={p.y + 4} fill="#f4c968" fontSize="12" fontFamily="IBM Plex Mono">{p.label}</text>
+                  </g>
+                ))}
+
+                {/* Formula annotation */}
+                <text x="8" y="340" fill="#c3cad8" fontSize="13" fontFamily="IBM Plex Mono">V = I · R</text>
+                <text x="8" y="360" fill="#66728c" fontSize="11" fontFamily="IBM Plex Mono">pressure = flow × channel</text>
+              </svg>
             </div>
           </div>
         </div>
@@ -411,16 +433,16 @@ export const HomeMentorView: React.FC<HomeMentorViewProps> = ({
               <div>
                 <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">
                   {lang === 'ar'
-                    ? 'تحديد المسار الذاتي · 4 أسئلة هندسية'
-                    : 'Quick-Start Placement · 4 Engineering Questions'}
+                    ? 'تحديد المسار الذاتي · 5 أسئلة هندسية'
+                    : 'Quick-Start Placement · 5 Engineering Questions'}
                 </p>
                 <h2
                   id="diagnostic-modal-title"
                   className="text-lg font-bold text-slate-900 dark:text-white"
                 >
                   {lang === 'ar'
-                    ? 'اكتشف نقطة بدايتك في أكاديمية أسامة الشريف'
-                    : 'Find Your Ideal Track at Osama Al-Sharif STEM Academy'}
+                    ? 'اكتشف نقطة بدايتك في مختبر STEM للخليج العربي'
+                    : 'Find Your Ideal Track at Arab Gulf STEM Lab'}
                 </h2>
               </div>
               <button

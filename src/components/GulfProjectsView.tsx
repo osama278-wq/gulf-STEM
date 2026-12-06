@@ -8,6 +8,7 @@ import {
   Code2,
   Copy,
   Cpu,
+  Download,
   Play,
   ShieldAlert,
   Sparkles,
@@ -55,6 +56,30 @@ type LabModule = 'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi';
 
 const isEsp32Platform = (project: GulfProject) =>
   project.platform.toLowerCase().includes('esp32');
+
+function slugFile(project: GulfProject): string {
+  return project.id.replace(/[^a-z0-9-]/gi, '_');
+}
+
+function downloadSource(filename: string, text: string) {
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function companionFilename(project: GulfProject): string {
+  if (!project.companionCode) return '';
+  return (
+    project.companionCode.filename ??
+    `${slugFile(project)}.${project.companionCode.language === 'python' ? 'py' : 'ino'}`
+  );
+}
 
 function labModuleFor(lessonId?: string): LabModule {
   switch (lessonId) {
@@ -826,6 +851,15 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                         {t(UI_STRINGS.projects.starterCode, lang)}
                       </h3>
+                      <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => downloadSource(`${slugFile(activeProject)}.ino`, activeProject.starterCode)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-teal-600"
+                      >
+                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span dir="ltr">.ino</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleCopyCode(activeProject.starterCode)}
@@ -842,6 +876,7 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                             : t(UI_STRINGS.projects.copyCode, lang)}
                         </span>
                       </button>
+                      </div>
                     </div>
                     <pre
                       dir="ltr"
@@ -858,6 +893,17 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                           <Terminal className="w-4 h-4 text-violet-600 dark:text-violet-400" aria-hidden="true" />
                           {t(activeProject.companionCode.title, lang)}
                         </h3>
+                        <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            downloadSource(companionFilename(activeProject), activeProject.companionCode!.code)
+                          }
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-teal-600"
+                        >
+                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span dir="ltr">{companionFilename(activeProject)}</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => handleCopyCode(activeProject.companionCode!.code)}
@@ -866,6 +912,7 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                           <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{t(UI_STRINGS.projects.copyCode, lang)}</span>
                         </button>
+                        </div>
                       </div>
                       <pre
                         dir="ltr"
@@ -981,8 +1028,8 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                   <Sparkles className="w-4 h-4" aria-hidden="true" />
                   <span>
                     {lang === 'ar'
-                      ? 'المرشد الهندسي الذكي'
-                      : 'AI Engineering Mentor'}
+                      ? 'اسأل م. أسامة'
+                      : 'Ask Eng. Osama'}
                   </span>
                 </button>
                 {activeProject.fullModuleId === 'flagship-irrigation' && (

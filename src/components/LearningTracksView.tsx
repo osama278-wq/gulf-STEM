@@ -12,6 +12,7 @@ import {
 import { ACADEMY_TRACKS } from '../data/academyData';
 import type { LabModuleId, TrackNumber } from '../lib/diagnosticQuiz';
 import { t } from '../lib/i18n';
+import { computeXp, XP_MILESTONES } from '../lib/xp';
 import type { Language, NavSection, StudioState } from '../types';
 import { BidiText } from './BidiText';
 
@@ -43,6 +44,8 @@ export const LearningTracksView: React.FC<LearningTracksViewProps> = ({
     state.primm.makeCompleted,
   ].filter(Boolean).length;
 
+  const xp = computeXp(state);
+
   const isTrackUnlocked = (trackNum: TrackNumber): boolean => {
     // Allow self-directed learners to inspect all tracks while clearly showing mastery gate status
     if (trackNum === 1) return true;
@@ -58,8 +61,8 @@ export const LearningTracksView: React.FC<LearningTracksViewProps> = ({
         <div className="space-y-1.5">
           <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">
             {lang === 'ar'
-              ? 'أكاديمية أسامة الشريف · منهج الإتقان الذاتي للصفوف 10–12'
-              : 'Osama Al-Sharif STEM Academy · Mastery-Gated Curriculum (Grades 10–12)'}
+              ? 'مختبر STEM للخليج العربي · منهج الإتقان الذاتي للصفوف 10–12'
+              : 'Arab Gulf STEM Lab · Mastery-Gated Curriculum (Grades 10–12)'}
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
             {lang === 'ar'
@@ -96,6 +99,38 @@ export const LearningTracksView: React.FC<LearningTracksViewProps> = ({
             </p>
           </div>
         </div>
+      </section>
+
+      {/* XP milestones (spec §3.2) */}
+      <section aria-label={lang === 'ar' ? 'مراحل نقاط الخبرة' : 'XP milestones'} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            {lang === 'ar' ? 'مستواك الحالي: ' : 'Your level: '}
+            <span className="font-bold text-slate-900 dark:text-white">{t(xp.current.title, lang)}</span>
+          </p>
+          <p dir="ltr" className="font-mono text-sm font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
+            {xp.xp} XP
+          </p>
+        </div>
+        <ol className="grid grid-cols-5 gap-2">
+          {XP_MILESTONES.map((m, i) => {
+            const reached = i <= xp.milestoneIndex;
+            return (
+              <li key={m.xp} className="space-y-1.5">
+                <div className={`h-2 rounded-full ${reached ? 'bg-gradient-to-r from-teal-500 to-amber-400 rtl:bg-gradient-to-l' : 'bg-slate-200 dark:bg-slate-800'}`} />
+                <p className={`text-[11px] sm:text-xs leading-tight ${reached ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
+                  {t(m.title, lang)}
+                </p>
+                <p dir="ltr" className="text-[10.5px] font-mono text-slate-400 text-start">{m.xp}</p>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          {lang === 'ar'
+            ? 'تكسب XP من مراحل PRIMM ودفاتر المختبر والشارات وقائمة أمان OWASP.'
+            : 'Earn XP from PRIMM stages, lab notebooks, badges and the OWASP security checklist.'}
+        </p>
       </section>
 
       {/* 4 Mastery-Gated Track Selector Cards */}

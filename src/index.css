@@ -1,10 +1,56 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Arab Gulf STEM Lab — visual identity
+ * Remaps Tailwind's teal → "Sea of Oman sapphire", amber → "date gold",
+ * slate → "Gulf night" blues, so every existing screen inherits the brand.
+ */
+@theme {
+  --color-teal-50: #ecf7fc;
+  --color-teal-100: #d2edf8;
+  --color-teal-200: #a6dbf0;
+  --color-teal-300: #6cc1e3;
+  --color-teal-400: #35a4d2;
+  --color-teal-500: #1488bb;
+  --color-teal-600: #0b6e9e;
+  --color-teal-700: #0a5a82;
+  --color-teal-800: #0d4a6a;
+  --color-teal-900: #0f3d57;
+  --color-teal-950: #08263a;
+
+  --color-amber-50: #fdf8ea;
+  --color-amber-100: #fbedc7;
+  --color-amber-200: #f7dc93;
+  --color-amber-300: #f4c968;
+  --color-amber-400: #f2b33d;
+  --color-amber-500: #e29a1f;
+  --color-amber-600: #c27814;
+  --color-amber-700: #9b5813;
+  --color-amber-800: #7e4617;
+  --color-amber-900: #693b17;
+  --color-amber-950: #3c1e08;
+
+  --color-slate-50: #f6f8fb;
+  --color-slate-100: #edf0f5;
+  --color-slate-200: #dde2eb;
+  --color-slate-300: #c3cad8;
+  --color-slate-400: #929cb2;
+  --color-slate-500: #66728c;
+  --color-slate-600: #46536f;
+  --color-slate-700: #2a3654;
+  --color-slate-800: #18223a;
+  --color-slate-900: #0d1528;
+  --color-slate-950: #070d1c;
+
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 @layer base {
   :root {
-    --font-display-en: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-    --font-body-en: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-display-en: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+    --font-body-en: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
     --font-display-ar: "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif;
     --font-body-ar: "IBM Plex Sans Arabic", "Cairo", system-ui, sans-serif;
     --font-code: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -31,6 +77,13 @@
   html[lang="en"] h3,
   html[lang="en"] h4 {
     font-family: var(--font-display-en);
+    font-variation-settings: "opsz" 48;
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-amber-400);
+    outline-offset: 2px;
   }
 
   code,
@@ -68,7 +121,7 @@ input[type="range"].studio-slider::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #0d9488;
+  background: var(--color-teal-600);
   border: 2px solid #ffffff;
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
   cursor: pointer;
@@ -80,8 +133,8 @@ input[type="range"].studio-slider::-webkit-slider-thumb:hover {
 }
 
 .dark input[type="range"].studio-slider::-webkit-slider-thumb {
-  background: #2dd4bf;
-  border-color: #0f172a;
+  background: var(--color-amber-400);
+  border-color: var(--color-slate-900);
 }
 
 /* Subtle engineering drafting grid for lab workbench */
@@ -96,6 +149,27 @@ input[type="range"].studio-slider::-webkit-slider-thumb:hover {
   background-image:
     linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+}
+
+/* Signature motif: falaj channels that become circuit traces */
+.falaj-traces {
+  background-color: var(--color-slate-950);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(108, 193, 227, 0.16) 1px, transparent 0),
+    radial-gradient(1200px 420px at 85% -10%, rgba(20, 136, 187, 0.35), transparent 60%),
+    radial-gradient(800px 380px at 0% 110%, rgba(242, 179, 61, 0.14), transparent 60%);
+  background-size: 22px 22px, 100% 100%, 100% 100%;
+}
+
+@keyframes falaj-flow {
+  to {
+    stroke-dashoffset: -240;
+  }
+}
+
+.falaj-flow {
+  stroke-dasharray: 6 18;
+  animation: falaj-flow 9s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

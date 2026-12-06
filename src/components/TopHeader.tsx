@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Languages, Menu, Moon, Sun, X } from 'lucide-react';
 import { t, UI_STRINGS } from '../lib/i18n';
+import { BrandMark } from './BrandMark';
 import type { Language, NavSection, Theme } from '../types';
 
 interface TopHeaderProps {
@@ -30,7 +31,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
@@ -38,24 +39,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           onClick={() => handleNavClick('home')}
           className="flex items-center gap-2.5 text-start whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 rounded-md"
         >
-          <span
-            aria-hidden="true"
-            className="w-8 h-8 rounded-md bg-slate-900 dark:bg-teal-500 text-teal-400 dark:text-slate-950 flex items-center justify-center shrink-0"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M4 12h4l2-5 4 10 2-5h4"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle cx="4" cy="12" r="1.5" fill="currentColor" />
-              <circle cx="20" cy="12" r="1.5" fill="currentColor" />
-            </svg>
-          </span>
-          <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
-            {t(UI_STRINGS.shortBrand, lang)}
+          <BrandMark size={34} className="shrink-0" />
+          <span className="flex flex-col leading-none">
+            <span className="text-base sm:text-[1.05rem] font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap [font-family:var(--font-display-en)] rtl:[font-family:var(--font-display-ar)]">
+              {t(UI_STRINGS.shortBrand, lang)}
+            </span>
+            <span className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+              {lang === 'ar' ? 'بإشراف م. أسامة الشريف' : 'Led by Eng. Osama Al-Sharif'}
+            </span>
           </span>
         </button>
 
@@ -82,7 +73,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[13px] h-0.5 bg-teal-600 dark:bg-teal-400"
+                    className="absolute inset-x-1 -bottom-[13px] h-[3px] rounded-full bg-amber-400"
                   />
                 )}
               </button>

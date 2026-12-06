@@ -460,7 +460,7 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               <span>
-                {lang === 'ar' ? 'المرشد الهندسي الذكي' : 'AI Engineering Mentor'}
+                {lang === 'ar' ? 'اسأل م. أسامة' : 'Ask Eng. Osama'}
               </span>
             </button>
             <button

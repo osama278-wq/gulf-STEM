@@ -12,10 +12,11 @@ test('diagnostic rejects incomplete submissions without bypassing validation', (
   assert.equal(res.recommendedTrack, 1);
 });
 
-test('diagnostic maps 0-1 correct to Track 1, 2 to Track 2, 3 to Track 3, and 4 to Track 4', () => {
+test('diagnostic (5 questions) maps 0-1 correct to Track 1, 2 to Track 2, 3 to Track 3, and 4-5 to Track 4', () => {
   const t1 = evaluateDiagnosticPlacement({
     'dq-physics': 'a',
     'dq-robotics': 'a',
+    'dq-power': 'a',
     'dq-esp32': 'a',
     'dq-capstone': 'b',
   });
@@ -27,6 +28,7 @@ test('diagnostic maps 0-1 correct to Track 1, 2 to Track 2, 3 to Track 3, and 4 
   const t2 = evaluateDiagnosticPlacement({
     'dq-physics': 'a',
     'dq-robotics': 'b',
+    'dq-power': 'a',
     'dq-esp32': 'a',
     'dq-capstone': 'b',
   });
@@ -36,6 +38,7 @@ test('diagnostic maps 0-1 correct to Track 1, 2 to Track 2, 3 to Track 3, and 4 
   const t3 = evaluateDiagnosticPlacement({
     'dq-physics': 'a',
     'dq-robotics': 'b',
+    'dq-power': 'a',
     'dq-esp32': 'c',
     'dq-capstone': 'b',
   });
@@ -47,7 +50,7 @@ test('diagnostic maps 0-1 correct to Track 1, 2 to Track 2, 3 to Track 3, and 4 
     allCorrect[q.id] = q.correctOptionId;
   }
   const t4 = evaluateDiagnosticPlacement(allCorrect);
-  assert.equal(t4.score, 4);
+  assert.equal(t4.score, 5);
   assert.equal(t4.recommendedTrack, 4);
   assert.equal(t4.recommendedLabModule, 'wadi');
 });

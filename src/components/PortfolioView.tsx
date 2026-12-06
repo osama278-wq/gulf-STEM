@@ -1,5 +1,7 @@
 import React from 'react';
-import { Award, CheckCircle2, Lock, Trash2 } from 'lucide-react';
+import { Award, CheckCircle2, Download, Lock, Printer, Trash2 } from 'lucide-react';
+import { buildNotebookHtml, buildNotebookMarkdown } from '../lib/notebookExport';
+import { computeXp } from '../lib/xp';
 import { t, UI_STRINGS } from '../lib/i18n';
 import type { Language, StudioState } from '../types';
 import { BidiText } from './BidiText';
@@ -22,6 +24,26 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       Math.max(state.ctSkills.length, 1),
   );
   const earnedCount = state.badges.filter((b) => b.earned).length;
+  const xp = computeXp(state);
+
+  const exportMarkdown = () => {
+    const blob = new Blob([buildNotebookMarkdown(state, lang)], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `engineering-notebook-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportPdf = () => {
+    const win = window.open('', '_blank');
+    if (!win) return;
+    win.document.write(buildNotebookHtml(state, lang));
+    win.document.close();
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-10">
@@ -40,6 +62,13 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         </div>
 
         <div className="flex items-center gap-6 text-sm tabular-nums shrink-0">
+          <div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">XP</p>
+            <p className="text-xl font-bold text-amber-600 dark:text-amber-400">
+              <span dir="ltr">{xp.xp}</span>
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">{t(xp.current.title, lang)}</p>
+          </div>
           <div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {t(UI_STRINGS.path.avgCtMastery, lang)}
@@ -187,13 +216,33 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">
             {t(UI_STRINGS.portfolio.notebooksHeading, lang)}
           </h2>
-          <button
-            type="button"
-            onClick={onLaunchLab}
-            className="text-sm font-semibold text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap"
-          >
-            {lang === 'ar' ? '+ إضافة دفتر جديد من المختبر' : '+ New entry in Lab'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={exportMarkdown}
+              disabled={state.notebooks.length === 0}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-teal-600 disabled:opacity-40"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              {lang === 'ar' ? 'تصدير Markdown' : 'Export Markdown'}
+            </button>
+            <button
+              type="button"
+              onClick={exportPdf}
+              disabled={state.notebooks.length === 0}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-teal-600 disabled:opacity-40"
+            >
+              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+              {lang === 'ar' ? 'طباعة / حفظ PDF' : 'Print / Save as PDF'}
+            </button>
+            <button
+              type="button"
+              onClick={onLaunchLab}
+              className="text-sm font-semibold text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap px-1"
+            >
+              {lang === 'ar' ? '+ إضافة دفتر جديد من المختبر' : '+ New entry in Lab'}
+            </button>
+          </div>
         </div>
 
         {state.notebooks.length === 0 ? (

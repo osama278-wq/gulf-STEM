@@ -24,6 +24,7 @@ import type {
 } from '../types';
 import { t } from '../lib/i18n';
 import { BidiText } from './BidiText';
+import { ErrorTranslatorPanel } from './ErrorTranslatorPanel';
 
 interface AiMentorDrawerProps {
   lang: Language;
@@ -46,6 +47,7 @@ export const AiMentorDrawer: React.FC<AiMentorDrawerProps> = ({
   const [loadingTier, setLoadingTier] = useState<MentorTier | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
+  const [panel, setPanel] = useState<'ladder' | 'translator'>('ladder');
 
   // Reset ladder when switching to a different lesson or project context
   useEffect(() => {
@@ -108,8 +110,8 @@ export const AiMentorDrawer: React.FC<AiMentorDrawerProps> = ({
           setErrorMsg(
             data.error ||
               (lang === 'ar'
-                ? 'تعذر الاتصال بالمرشد الهندسي الذكي الآن. حاول مرة أخرى.'
-                : 'Could not reach AI Engineering Mentor right now. Please retry.'),
+                ? 'تعذر الاتصال بمرشد م. أسامة الذكي الآن. حاول مرة أخرى — أو استخدم تبويب مترجم الأخطاء دون اتصال.'
+                : 'Could not reach Eng. Osama’s AI mentor right now. Please retry — or try the offline Error Translator tab.'),
           );
         }
         return;
@@ -169,8 +171,8 @@ export const AiMentorDrawer: React.FC<AiMentorDrawerProps> = ({
               <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>
                 {lang === 'ar'
-                  ? 'المرشد الهندسي الذكي · سلّم التلميحات التدريجي'
-                  : 'AI Engineering Mentor · 3-Tier Progressive Hint Ladder'}
+                  ? 'اسأل م. أسامة · المرشد الهندسي الذكي'
+                  : 'Ask Eng. Osama · AI Engineering Mentor'}
               </span>
             </div>
             <h2
@@ -198,6 +200,38 @@ export const AiMentorDrawer: React.FC<AiMentorDrawerProps> = ({
 
         {/* Drawer Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
+          <div
+            role="tablist"
+            aria-label={lang === 'ar' ? 'أدوات المرشد' : 'Mentor tools'}
+            className="flex gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-fit"
+          >
+            {(
+              [
+                { id: 'ladder', en: '3-Tier Hint Ladder', ar: 'سلّم التلميحات الثلاثي' },
+                { id: 'translator', en: 'Error Translator', ar: 'مترجم الأخطاء' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={panel === tab.id}
+                onClick={() => setPanel(tab.id)}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                  panel === tab.id
+                    ? 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {lang === 'ar' ? tab.ar : tab.en}
+              </button>
+            ))}
+          </div>
+
+          {panel === 'translator' ? (
+            <ErrorTranslatorPanel lang={lang} />
+          ) : (
+          <>
           {/* Pedagogical Rule Notice */}
           <div className="rounded-lg border border-teal-200 dark:border-teal-900/70 bg-teal-50/60 dark:bg-teal-950/30 px-4 py-3 text-xs text-teal-950 dark:text-teal-200 leading-relaxed">
             <BidiText
@@ -550,6 +584,8 @@ export const AiMentorDrawer: React.FC<AiMentorDrawerProps> = ({
                 <BidiText text={tier3.snippetExplanation} lang={lang} />
               </p>
             </section>
+          )}
+          </>
           )}
         </div>
       </div>

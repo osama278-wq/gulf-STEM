@@ -162,6 +162,9 @@ export const FlagshipIrrigationModuleView: React.FC<FlagshipIrrigationModuleView
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
                 <BidiText text={t(META.tagline, lang)} lang={lang} />
               </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-3xl">
+                <BidiText text={t(META.awardNote, lang)} lang={lang} />
+              </p>
               <p dir="ltr" className="text-xs font-mono text-slate-500 dark:text-slate-400 text-start">
                 {META.platform} · {lang === 'ar' ? META.gradeBandAr : META.gradeBand} · {META.durationHours}h
               </p>
@@ -253,7 +256,7 @@ export const FlagshipIrrigationModuleView: React.FC<FlagshipIrrigationModuleView
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-slate-950 text-xs sm:text-sm font-semibold"
           >
             <Sparkles className="w-4 h-4" aria-hidden="true" />
-            <span>{lang === 'ar' ? 'المرشد الهندسي الذكي' : 'AI Engineering Mentor'}</span>
+            <span>{lang === 'ar' ? 'اسأل م. أسامة' : 'Ask Eng. Osama'}</span>
           </button>
         </div>
       </div>

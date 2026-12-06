@@ -11,12 +11,12 @@ import {
   TROUBLESHOOTING_MATRIX,
 } from './curriculum';
 
-test('Gulf PBL Project Studio includes 14 core + 6 Signature Series bilingual projects', () => {
-  assert.equal(GULF_PROJECTS.length, 20);
+test('Gulf PBL Project Studio includes 14 core + 7 Signature Series bilingual projects', () => {
+  assert.equal(GULF_PROJECTS.length, 21);
   assert.equal(GULF_PROJECTS.filter((p) => p.level === 1).length, 3);
   assert.equal(GULF_PROJECTS.filter((p) => p.level === 2).length, 3);
   assert.equal(GULF_PROJECTS.filter((p) => p.level === 3).length, 3);
-  assert.equal(GULF_PROJECTS.filter((p) => p.level === 4).length, 11);
+  assert.equal(GULF_PROJECTS.filter((p) => p.level === 4).length, 12);
   assert.equal(new Set(GULF_PROJECTS.map((p) => p.id)).size, GULF_PROJECTS.length, 'duplicate project ids');
 
   for (const project of GULF_PROJECTS) {
@@ -66,8 +66,8 @@ test('OWASP IoT Security Checklist contains 8 bilingual pre-deployment controls'
   }
 });
 
-test('Signature Series: flagship irrigation + 5 Gulf PBL projects for Grades 10–12', () => {
-  assert.equal(SIGNATURE_PROJECTS.length, 6);
+test('Signature Series: flagship irrigation + 6 Gulf PBL projects for Grades 10–12', () => {
+  assert.equal(SIGNATURE_PROJECTS.length, 7);
   assert.equal(FLAGSHIP_PROJECT.id, 'sig-flagship-irrigation');
   assert.equal(FLAGSHIP_PROJECT.fullModuleId, 'flagship-irrigation');
   assert.ok(FLAGSHIP_PROJECT.award?.en.includes('2nd Place'));
