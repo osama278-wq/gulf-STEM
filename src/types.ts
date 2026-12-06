@@ -1,0 +1,268 @@
+export type Language = 'en' | 'ar';
+export type Theme = 'light' | 'dark';
+export type NavSection = 'path' | 'lab' | 'projects' | 'reference' | 'portfolio';
+export type PrimmStage = 'predict' | 'run' | 'investigate' | 'modify' | 'make';
+
+export interface BilingualText {
+  en: string;
+  ar: string;
+}
+
+export interface PredictQuestion {
+  id: string;
+  prompt: BilingualText;
+  codeHint?: string;
+  options: {
+    id: string;
+    label: BilingualText;
+  }[];
+  correctOptionId: string;
+  explanation: BilingualText;
+}
+
+export interface CodeHotspot {
+  id: string;
+  lineStart: number;
+  lineEnd: number;
+  title: BilingualText;
+  concept: BilingualText;
+  explanation: BilingualText;
+  formula?: string;
+  pinRefs?: string[];
+}
+
+export interface ModifyChallengeRule {
+  id: string;
+  label: BilingualText;
+  passed: boolean;
+  detail: BilingualText;
+}
+
+export interface ModifyValidationResult {
+  passed: boolean;
+  rules: ModifyChallengeRule[];
+  parsedThreshold: number;
+  parsedMinPwm: number;
+  parsedMaxPwm: number;
+  usesNightlightFloor: boolean;
+  usesSerialPrint: boolean;
+}
+
+export interface CircuitMetrics {
+  lightPercent: number;
+  luxEstimate: number;
+  ldrResistanceOhm: number;
+  dividerVoltage: number;
+  adcValue: number;
+  pwmValue: number;
+  dutyCyclePercent: number;
+  ledCurrentMa: number;
+  lampState: 'OFF' | 'DIM' | 'BRIGHT' | 'NIGHTLIGHT';
+  serialLine: string;
+}
+
+export interface RubricCriterion {
+  id: string;
+  title: BilingualText;
+  levels: {
+    level: 1 | 2 | 3 | 4;
+    label: BilingualText;
+    descriptor: BilingualText;
+  }[];
+}
+
+export interface NotebookEntry {
+  id: string;
+  lessonId: string;
+  title: string;
+  hypothesis: string;
+  observations: string;
+  reflection: string;
+  rubricScores: Record<string, 1 | 2 | 3 | 4>;
+  totalScore: number;
+  maxScore: number;
+  createdAt: string;
+}
+
+export interface CtSkill {
+  id: string;
+  name: BilingualText;
+  category: BilingualText;
+  mastery: number; // 0-100
+}
+
+export interface CompetenceBadge {
+  id: string;
+  title: BilingualText;
+  criteria: BilingualText;
+  level: 1 | 2 | 3 | 4;
+  earned: boolean;
+  earnedAt?: string;
+}
+
+export interface RoadmapLesson {
+  id: string;
+  code: string;
+  title: BilingualText;
+  hardware: string;
+  durationMin: number;
+  status: 'interactive' | 'upcoming' | 'completed';
+  skills: string[];
+}
+
+export interface RoadmapLevel {
+  level: 1 | 2 | 3 | 4;
+  title: BilingualText;
+  subtitle: BilingualText;
+  voltageSpec: string;
+  platform: string;
+  shortPlatform: string;
+  description: BilingualText;
+  lessons: RoadmapLesson[];
+}
+
+export type ProjectCategory =
+  | 'all'
+  | 'water'
+  | 'solar'
+  | 'agriculture'
+  | 'cooling'
+  | 'robotics';
+
+export interface WiringRow {
+  componentPin: string;
+  boardPin: string;
+  railOrSignal: string;
+  note: BilingualText;
+}
+
+export interface ProjectRubricLevel {
+  level: 1 | 2 | 3 | 4;
+  label: BilingualText;
+  criteria: BilingualText;
+}
+
+export interface GulfProject {
+  id: string;
+  category: Exclude<ProjectCategory, 'all'>;
+  level: 1 | 2 | 3 | 4;
+  title: BilingualText;
+  gulfContext: BilingualText;
+  gulfProblem: BilingualText;
+  summary: BilingualText;
+  platform: string;
+  voltage: string;
+  durationHours: number;
+  imageUrl?: string;
+  schematicBadge?: string;
+  bom: string[];
+  wiringTable: WiringRow[];
+  starterCode: string;
+  realityChecks: BilingualText[];
+  rubric: ProjectRubricLevel[];
+  linkedLessonId?: string;
+}
+
+export type VoltageRuleTag = '5V_TTL' | '3V3_ONLY' | 'ADC1_WIFI' | 'EXT_POWER_GND';
+
+export interface ReferenceComponent {
+  id: string;
+  name: BilingualText;
+  partCode: string;
+  category: BilingualText;
+  operatingVoltage: string;
+  voltageRuleTags: VoltageRuleTag[];
+  pins: string[];
+  summary: BilingualText;
+  caution: BilingualText;
+  codeSnippet: string;
+}
+
+export interface GlossaryEntry {
+  id: string;
+  termEn: string;
+  termAr: string;
+  symbol?: string;
+  definition: BilingualText;
+}
+
+export interface TroubleshootingRow {
+  id: string;
+  domain: 'hardware' | 'code' | 'esp32';
+  symptom: BilingualText;
+  cause: BilingualText;
+  fix: BilingualText;
+  pinOrToken: string;
+}
+
+export interface OwaspChecklistItem {
+  id: string;
+  owaspRef: string;
+  category: BilingualText;
+  title: BilingualText;
+  detail: BilingualText;
+  appliesTo: 'Level 3' | 'Level 4' | 'Level 3–4';
+}
+
+export interface PrimmProgress {
+  predictSubmitted: boolean;
+  predictAnswers: Record<string, string>;
+  predictScore: number;
+  runCompleted: boolean;
+  investigateVisitedIds: string[];
+  investigateCompleted: boolean;
+  modifyCode: string;
+  modifyPassed: boolean;
+  makeCompleted: boolean;
+}
+
+export interface StudioState {
+  studentName: BilingualText;
+  grade: BilingualText;
+  primm: PrimmProgress;
+  ctSkills: CtSkill[];
+  badges: CompetenceBadge[];
+  notebooks: NotebookEntry[];
+  bookmarkedProjectIds: string[];
+  securityChecklistIds: string[];
+}
+
+export type MentorTier = 1 | 2 | 3;
+
+export interface MentorContext {
+  id: string;
+  title: BilingualText;
+  platform: string;
+  voltage: string;
+  wiringSummary: string;
+  defaultCode: string;
+  quickSymptoms: BilingualText[];
+}
+
+export interface MentorTier1Response {
+  tier: 1;
+  model: string;
+  detectedTopic: string;
+  rootCauseDiagnosis: string;
+  safetyAlert?: string;
+}
+
+export interface MentorTier2Response {
+  tier: 2;
+  model: string;
+  focusPinOrLine: string;
+  guidingQuestion: string;
+}
+
+export interface MentorTier3Response {
+  tier: 3;
+  model: string;
+  minimalSnippet: string;
+  snippetExplanation: string;
+}
+
+export type MentorApiResponse =
+  | MentorTier1Response
+  | MentorTier2Response
+  | MentorTier3Response;
+

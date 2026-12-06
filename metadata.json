@@ -1,0 +1,6 @@
+{
+  "name": "Gulf STEM Studio | مختبر ستيم الخليجي",
+  "description": "Bilingual Arabic/English self-directed EdTech engineering studio for Arab Gulf high school students mastering Arduino Uno, ESP32, Robotics, and IoT through PRIMM lessons and project-based learning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
