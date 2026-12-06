@@ -4,12 +4,19 @@ import {
   BookOpen,
   CheckCircle2,
   Code2,
+  ExternalLink,
+  Lightbulb,
   Lock,
   Play,
   RotateCcw,
   Save,
   Sparkles,
+  Youtube,
 } from 'lucide-react';
+import {
+  OSAMA_PHYSICS_TIPS,
+  OSAMA_YOUTUBE_LESSONS,
+} from '../data/academyData';
 import {
   INVESTIGATE_HOTSPOTS,
   MAKE_RUBRIC,
@@ -120,6 +127,13 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
   const [activeStage, setActiveStage] = useState<PrimmStage>(
     state.primm.predictSubmitted ? 'run' : 'predict',
   );
+  const [selectedVideoId, setSelectedVideoId] = useState<string>(
+    OSAMA_YOUTUBE_LESSONS[0].id,
+  );
+  const activePhysicsTip = OSAMA_PHYSICS_TIPS[activeStage];
+  const activeVideo =
+    OSAMA_YOUTUBE_LESSONS.find((v) => v.id === selectedVideoId) ??
+    OSAMA_YOUTUBE_LESSONS[0];
 
   // Predict state
   const [predictDraft, setPredictDraft] = useState<Record<string, string>>(
@@ -913,6 +927,28 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
               )}
             </div>
           )}
+
+          {/* Osama's Physics & Lab Tip Callout (Adapts per PRIMM Stage) */}
+          <div className="rounded-xl border border-amber-300/70 dark:border-amber-800/70 bg-amber-50/65 dark:bg-amber-950/25 p-4 space-y-2">
+            <div className="flex items-start gap-2">
+              <Lightbulb
+                className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <p className="text-xs font-bold text-amber-950 dark:text-amber-200 leading-snug">
+                <BidiText text={t(activePhysicsTip.title, lang)} lang={lang} />
+              </p>
+            </div>
+            <p className="text-xs text-amber-950/90 dark:text-amber-200/85 leading-relaxed">
+              <BidiText text={t(activePhysicsTip.body, lang)} lang={lang} />
+            </p>
+            <code
+              dir="ltr"
+              className="block font-mono text-[11px] bg-white/80 dark:bg-slate-950/80 border border-amber-200/80 dark:border-amber-900/70 rounded px-2.5 py-1.5 text-amber-900 dark:text-amber-300 text-start"
+            >
+              {activePhysicsTip.formula}
+            </code>
+          </div>
         </aside>
 
         {/* RIGHT/END PANE (65%): Interactive Workbench */}
@@ -1285,6 +1321,99 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
           )}
         </section>
       </div>
+
+      {/* Video Lesson Companion: Osama El Sharief YouTube Channel */}
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">
+              {lang === 'ar'
+                ? 'دروس مرئية مرافقة · قناة Osama El Sharief على يوتيوب'
+                : 'Video Lesson Companions · Osama El Sharief YouTube Channel'}
+            </p>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              {lang === 'ar'
+                ? 'شروحات المختبر العملي من قناة أسامة الشريف'
+                : 'Hands-On Bench Walkthroughs from Osama El Sharief'}
+            </h2>
+          </div>
+          <a
+            href={activeVideo.channelUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-teal-500 text-white dark:text-slate-950 text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+          >
+            <Youtube className="w-4 h-4" aria-hidden="true" />
+            <span>
+              {lang === 'ar' ? 'مشاهدة على قناة Osama El Sharief' : 'Watch on Osama El Sharief'}
+            </span>
+            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* Interactive Video Lesson Preview Stage */}
+          <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-slate-950 p-5 flex flex-col justify-between gap-4 text-slate-100">
+            <div className="flex items-center justify-between gap-2 text-xs font-mono text-teal-400">
+              <span dir="ltr">{activeVideo.stageOrTrack}</span>
+              <span dir="ltr" className="tabular-nums text-slate-400">
+                {activeVideo.duration} · YouTube
+              </span>
+            </div>
+
+            <div className="space-y-2.5 py-2">
+              <h3 className="text-base sm:text-lg font-bold text-white leading-snug">
+                <BidiText text={t(activeVideo.title, lang)} lang={lang} plain />
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <BidiText text={t(activeVideo.summary, lang)} lang={lang} />
+              </p>
+            </div>
+
+            <div className="space-y-1.5 pt-3 border-t border-slate-800">
+              <p className="text-[11px] font-semibold text-amber-300">
+                {lang === 'ar' ? 'نقاط التحقق العملية في الفيديو:' : 'Lab Bench Checkpoints Covered:'}
+              </p>
+              <ul className="space-y-1 text-xs text-slate-300 list-disc ps-5">
+                {activeVideo.keyTakeaways.map((pt, i) => (
+                  <li key={i}>
+                    <BidiText text={t(pt, lang)} lang={lang} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Chapter Playlist Selector */}
+          <div className="lg:col-span-5 flex flex-col gap-2">
+            {OSAMA_YOUTUBE_LESSONS.map((vid) => {
+              const selected = vid.id === activeVideo.id;
+              return (
+                <button
+                  key={vid.id}
+                  type="button"
+                  onClick={() => setSelectedVideoId(vid.id)}
+                  className={`text-start rounded-lg border p-3.5 transition-colors space-y-1 ${
+                    selected
+                      ? 'border-teal-600 dark:border-teal-400 bg-teal-50/60 dark:bg-teal-950/35'
+                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    <span dir="ltr">{vid.stageOrTrack}</span>
+                    <span dir="ltr" className="tabular-nums">
+                      {vid.duration}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug">
+                    <BidiText text={t(vid.title, lang)} lang={lang} />
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* Physical Hardware Bridge for Level 1 Lesson */}
       <HardwareBridgePanel

@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AiMentorDrawer } from './components/AiMentorDrawer';
 import { GulfProjectsView } from './components/GulfProjectsView';
+import { HomeMentorView } from './components/HomeMentorView';
 import { InteractiveLabView } from './components/InteractiveLabView';
-import { MyPathView } from './components/MyPathView';
-import { PortfolioView } from './components/PortfolioView';
+import { LearningTracksView } from './components/LearningTracksView';
+import { MentorCvPortfolioView } from './components/MentorCvPortfolioView';
 import { ReferenceDrawer, ReferencePageView } from './components/ReferenceView';
 import { TopHeader } from './components/TopHeader';
 import { createInitialStudioState } from './data/seedState';
+import type { LabModuleId, TrackNumber } from './lib/diagnosticQuiz';
 import { t, UI_STRINGS } from './lib/i18n';
 import type {
   Language,
@@ -20,10 +22,9 @@ import type {
 export default function App() {
   const [lang, setLang] = useState<Language>('en');
   const [theme, setTheme] = useState<Theme>('light');
-  const [activeNav, setActiveNav] = useState<NavSection>('lab');
-  const [activeLabModule, setActiveLabModule] = useState<
-    'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi'
-  >('wadi');
+  const [activeNav, setActiveNav] = useState<NavSection>('home');
+  const [selectedTrack, setSelectedTrack] = useState<TrackNumber>(1);
+  const [activeLabModule, setActiveLabModule] = useState<LabModuleId>('lamp');
   const [referenceDrawerOpen, setReferenceDrawerOpen] = useState(false);
   const [mentorContext, setMentorContext] = useState<MentorContext | null>(null);
 
@@ -202,15 +203,30 @@ export default function App() {
           </div>
         ) : (
           <>
-            {activeNav === 'path' && (
-              <MyPathView
+            {activeNav === 'home' && (
+              <HomeMentorView
                 lang={lang}
                 state={studioState}
                 onNavigate={setActiveNav}
+                onSelectTrack={setSelectedTrack}
                 onLaunchLab={(moduleId) => {
                   setActiveLabModule(moduleId);
                   setActiveNav('lab');
                 }}
+              />
+            )}
+
+            {activeNav === 'tracks' && (
+              <LearningTracksView
+                lang={lang}
+                state={studioState}
+                selectedTrack={selectedTrack}
+                onSelectTrack={setSelectedTrack}
+                onLaunchLab={(moduleId) => {
+                  setActiveLabModule(moduleId);
+                  setActiveNav('lab');
+                }}
+                onNavigate={setActiveNav}
               />
             )}
 
@@ -228,7 +244,7 @@ export default function App() {
                 onSaveNotebook={handleSaveNotebook}
                 onResetLesson={handleResetLesson}
                 onToggleSecurityItem={handleToggleSecurityItem}
-                onGoToPortfolio={() => setActiveNav('portfolio')}
+                onGoToPortfolio={() => setActiveNav('cv')}
               />
             )}
 
@@ -245,20 +261,23 @@ export default function App() {
               />
             )}
 
+            {activeNav === 'cv' && (
+              <MentorCvPortfolioView
+                lang={lang}
+                state={studioState}
+                onDeleteNotebook={handleDeleteNotebook}
+                onLaunchLab={() => {
+                  setActiveLabModule('lamp');
+                  setActiveNav('lab');
+                }}
+              />
+            )}
+
             {activeNav === 'reference' && (
               <ReferencePageView
                 lang={lang}
                 securityChecklistIds={studioState.securityChecklistIds ?? []}
                 onToggleSecurityItem={handleToggleSecurityItem}
-              />
-            )}
-
-            {activeNav === 'portfolio' && (
-              <PortfolioView
-                lang={lang}
-                state={studioState}
-                onDeleteNotebook={handleDeleteNotebook}
-                onLaunchLab={() => setActiveNav('lab')}
               />
             )}
           </>
@@ -270,8 +289,8 @@ export default function App() {
           <p>
             {t(UI_STRINGS.brand, lang)} ·{' '}
             {lang === 'ar'
-              ? 'بيئة تعلم ذاتي لطلاب المرحلة الثانوية في دول الخليج العربي'
-              : 'Self-directed hardware & IoT studio for Arab Gulf high school students'}
+              ? 'بإشراف أ. أسامة خير الله عمر الشريف — عُمان والأردن'
+              : 'Led by Osama Khairallah Omar Al-Sharif · Oman & Jordan'}
           </p>
           <div className="flex items-center gap-4">
             <button
@@ -283,10 +302,10 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveNav('portfolio')}
+              onClick={() => setActiveNav('cv')}
               className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors"
             >
-              {t(UI_STRINGS.nav.portfolio, lang)}
+              {t(UI_STRINGS.nav.cv, lang)}
             </button>
           </div>
         </div>

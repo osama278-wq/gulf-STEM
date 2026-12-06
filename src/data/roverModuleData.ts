@@ -1,4 +1,4 @@
-import type { LocalizedText, WiringRow } from '../types';
+import type { BilingualText as LocalizedText, WiringRow } from '../types';
 
 export interface RoverProtocolRule {
   id: string;

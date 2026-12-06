@@ -1,6 +1,6 @@
 export type Language = 'en' | 'ar';
 export type Theme = 'light' | 'dark';
-export type NavSection = 'path' | 'lab' | 'projects' | 'reference' | 'portfolio';
+export type NavSection = 'home' | 'tracks' | 'lab' | 'projects' | 'cv' | 'reference';
 export type PrimmStage = 'predict' | 'run' | 'investigate' | 'modify' | 'make';
 
 export interface BilingualText {

@@ -6,15 +6,20 @@ export function t(text: BilingualText, lang: Language): string {
 
 export const UI_STRINGS = {
   brand: {
-    en: 'Gulf STEM Studio',
-    ar: 'مختبر ستيم الخليجي',
+    en: 'Osama Al-Sharif STEM Academy',
+    ar: 'أكاديمية أسامة الشريف للابتكار والروبوتات',
+  },
+  shortBrand: {
+    en: 'Osama Al-Sharif STEM',
+    ar: 'أكاديمية أسامة الشريف',
   },
   nav: {
-    path: { en: 'My Path', ar: 'مساري التعليمي' },
-    lab: { en: 'Interactive Lab', ar: 'المختبر التفاعلي' },
+    home: { en: 'Home & Mentor', ar: 'الرئيسية وعن المدرب' },
+    tracks: { en: 'Learning Tracks', ar: 'المسارات التعليمية' },
+    lab: { en: 'PRIMM Lab', ar: 'المختبر التفاعلي' },
     projects: { en: 'Gulf Projects', ar: 'مشاريع الخليج' },
+    cv: { en: 'Mentor CV & Portfolio', ar: 'السيرة الذاتية والإنجازات' },
     reference: { en: 'Reference', ar: 'الموسوعة والدعم' },
-    portfolio: { en: 'Portfolio', ar: 'ملفي وإنجازاتي' },
   },
   header: {
     switchLang: { en: 'العربية', ar: 'English' },

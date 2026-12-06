@@ -12,7 +12,7 @@ interface TopHeaderProps {
   onToggleTheme: () => void;
 }
 
-const NAV_ITEMS: NavSection[] = ['path', 'lab', 'projects', 'reference', 'portfolio'];
+const NAV_ITEMS: NavSection[] = ['home', 'tracks', 'lab', 'projects', 'cv'];
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
   lang,
@@ -35,7 +35,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
-          onClick={() => handleNavClick('path')}
+          onClick={() => handleNavClick('home')}
           className="flex items-center gap-2.5 text-start whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 rounded-md"
         >
           <span
@@ -55,14 +55,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             </svg>
           </span>
           <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
-            {t(UI_STRINGS.brand, lang)}
+            {t(UI_STRINGS.shortBrand, lang)}
           </span>
         </button>
 
         {/* Zone 2: 5 Clean Single-Line Nav Links */}
         <nav
           aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation'}
-          className="hidden md:flex items-center gap-6 lg:gap-7"
+          className="hidden lg:flex items-center gap-5 xl:gap-6"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeNav === item;
@@ -128,7 +128,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={t(UI_STRINGS.header.menu, lang)}
             aria-expanded={mobileMenuOpen}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             {mobileMenuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -143,7 +143,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       {mobileMenuOpen && (
         <nav
           aria-label={lang === 'ar' ? 'قائمة الجوال' : 'Mobile navigation'}
-          className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 space-y-1"
+          className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 space-y-1"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeNav === item;
