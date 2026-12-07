@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AiMentorDrawer } from './components/AiMentorDrawer';
 import { BrandMark } from './components/BrandMark';
+import { FoundationPathwayView } from './components/FoundationPathwayView';
 import { GulfProjectsView } from './components/GulfProjectsView';
 import { HomeMentorView } from './components/HomeMentorView';
 import { InteractiveLabView } from './components/InteractiveLabView';
@@ -9,6 +10,7 @@ import { MentorCvPortfolioView } from './components/MentorCvPortfolioView';
 import { ReferenceDrawer, ReferencePageView } from './components/ReferenceView';
 import { TopHeader } from './components/TopHeader';
 import { createInitialStudioState } from './data/seedState';
+import type { StageId } from './data/foundationPathway';
 import type { LabModuleId, TrackNumber } from './lib/diagnosticQuiz';
 import { t, UI_STRINGS } from './lib/i18n';
 import { loadStudioState, performOp, type StudioMode } from './lib/studioClient';
@@ -31,10 +33,28 @@ import type {
   Theme,
 } from './types';
 
+const NAV_IDS: NavSection[] = ['home', 'pathway', 'tracks', 'lab', 'projects', 'cv', 'reference'];
+
+/** Reads shareable deep links such as #pathway/S3 or #projects. */
+function parseHash(): { nav: NavSection; stage?: StageId } {
+  if (typeof window === 'undefined') return { nav: 'home' };
+  const [nav, stage] = window.location.hash.replace(/^#\/?/, '').split('/');
+  return {
+    nav: NAV_IDS.includes(nav as NavSection) ? (nav as NavSection) : 'home',
+    stage: /^S[1-9]$/.test(stage ?? '') ? (stage as StageId) : undefined,
+  };
+}
+
+function hashFor(nav: NavSection, stage?: StageId): string {
+  if (nav === 'home') return '';
+  return nav === 'pathway' && stage ? `#pathway/${stage}` : `#${nav}`;
+}
+
 export default function App() {
   const [lang, setLang] = useState<Language>('en');
   const [theme, setTheme] = useState<Theme>('light');
-  const [activeNav, setActiveNav] = useState<NavSection>('home');
+  const [activeNav, setActiveNav] = useState<NavSection>(() => parseHash().nav);
+  const [pathwayStage, setPathwayStage] = useState<StageId | undefined>(() => parseHash().stage);
   const [selectedTrack, setSelectedTrack] = useState<TrackNumber>(1);
   const [activeLabModule, setActiveLabModule] = useState<LabModuleId>('lamp');
   const [referenceDrawerOpen, setReferenceDrawerOpen] = useState(false);
@@ -55,6 +75,26 @@ export default function App() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [lang]);
+
+  // Keep the URL shareable (#pathway/S3) and start each section at the top
+  useEffect(() => {
+    const want = hashFor(activeNav, pathwayStage);
+    if (window.location.hash !== want) {
+      window.history.pushState(null, '', want || window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeNav]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const h = parseHash();
+      setActiveNav(h.nav);
+      setPathwayStage(h.stage);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   // Sync HTML .dark class for Tailwind v4 @custom-variant dark
   useEffect(() => {
@@ -189,6 +229,21 @@ export default function App() {
               />
             )}
 
+            {activeNav === 'pathway' && (
+              <FoundationPathwayView
+                lang={lang}
+                initialStageId={pathwayStage}
+                onStageChange={(id) => {
+                  setPathwayStage(id);
+                  window.history.replaceState(null, '', hashFor('pathway', id));
+                }}
+                onOpenTrack={(track) => {
+                  setSelectedTrack(track);
+                  setActiveNav('tracks');
+                }}
+              />
+            )}
+
             {activeNav === 'tracks' && (
               <LearningTracksView
                 lang={lang}
@@ -268,8 +323,8 @@ export default function App() {
             </div>
             <p className="leading-relaxed max-w-sm">
               {lang === 'ar'
-                ? 'مختبر ذاتي ثنائي اللغة لطلاب الصفوف 10–12 في دول الخليج العربي: Arduino و ESP32 والروبوتات وإنترنت الأشياء.'
-                : 'A bilingual, self-directed lab for Grades 10–12 across the GCC: Arduino, ESP32, robotics and IoT.'}
+                ? 'مختبر ذاتي ثنائي اللغة لطلاب دول الخليج العربي: مسار تأسيسي للأعمار 11–14، ومسارات إتقان للصفوف 10–12 في Arduino و ESP32 والروبوتات وإنترنت الأشياء.'
+                : 'A bilingual, self-directed lab for GCC students: a foundation pathway for ages 11–14 and mastery tracks for Grades 10–12 in Arduino, ESP32, robotics and IoT.'}
             </p>
           </div>
           <div className="space-y-2">
@@ -281,7 +336,7 @@ export default function App() {
             </p>
           </div>
           <nav aria-label={lang === 'ar' ? 'روابط التذييل' : 'Footer links'} className="flex flex-col items-start gap-2">
-            {(['projects', 'reference', 'cv'] as NavSection[]).map((nav) => (
+            {(['pathway', 'projects', 'reference', 'cv'] as NavSection[]).map((nav) => (
               <button
                 key={nav}
                 type="button"
