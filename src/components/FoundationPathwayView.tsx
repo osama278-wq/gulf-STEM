@@ -11,8 +11,9 @@ import {
   Cpu,
   GitBranch,
   Languages,
+  Link2,
   Lock,
-  MessageSquareQuote,
+  Users,
   Repeat,
   RotateCcw,
   ShieldCheck,
@@ -58,10 +59,16 @@ import {
 } from '../lib/pathwayProgress';
 import type { Language } from '../types';
 import { BidiText } from './BidiText';
+import { FoundationLabs, STAGE_LABS } from './FoundationLabs';
+import { loadCompletedLabs, markLabComplete, type LabId } from '../lib/foundationLabs';
 
 interface FoundationPathwayViewProps {
   lang: Language;
   onOpenTrack: (track: TrackNumber) => void;
+  /** Stage to open first (from a shared #pathway/S3 link). */
+  initialStageId?: StageId;
+  /** Called when the learner opens a stage, so the URL can be shared. */
+  onStageChange?: (id: StageId) => void;
 }
 
 const PHASE_STYLE: Record<ProgrammingPhase, { dot: string; chip: string }> = {
@@ -97,17 +104,44 @@ const SectionTitle: React.FC<{ icon: React.ElementType; kicker?: string; title: 
   </div>
 );
 
-export const FoundationPathwayView: React.FC<FoundationPathwayViewProps> = ({ lang, onOpenTrack }) => {
+export const FoundationPathwayView: React.FC<FoundationPathwayViewProps> = ({
+  lang,
+  onOpenTrack,
+  initialStageId,
+  onStageChange,
+}) => {
   const ar = lang === 'ar';
   const Arrow = ar ? ArrowLeft : ArrowRight;
 
   const [progress, setProgress] = useState<PathwayProgress>({});
-  const [selectedId, setSelectedId] = useState<StageId>('S1');
+  const [selectedId, setSelectedIdState] = useState<StageId>(initialStageId ?? 'S1');
+  const [completedLabs, setCompletedLabs] = useState<LabId[]>([]);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  const setSelectedId = (id: StageId) => {
+    setSelectedIdState(id);
+    setLinkCopied(false);
+    onStageChange?.(id);
+  };
+
+  useEffect(() => {
+    if (initialStageId) setSelectedIdState(initialStageId);
+  }, [initialStageId]);
+
+  const copyStageLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setLinkCopied(true);
+    } catch {
+      setLinkCopied(false);
+    }
+  };
   const [treeNode, setTreeNode] = useState('start');
   const [treePath, setTreePath] = useState<string[]>([]);
 
   useEffect(() => {
     setProgress(loadPathwayProgress());
+    setCompletedLabs(loadCompletedLabs());
   }, []);
 
   const updateProgress = (next: PathwayProgress) => {
@@ -346,6 +380,16 @@ export const FoundationPathwayView: React.FC<FoundationPathwayViewProps> = ({ la
                     {stage.enables.length ? stage.enables.join(' · ') : ar ? 'مسارات الصفوف 10–12' : 'Grades 10–12 tracks'}
                   </span>
                 </p>
+                <button
+                  type="button"
+                  onClick={copyStageLink}
+                  className="inline-flex items-center gap-1 font-semibold text-teal-700 dark:text-teal-400 hover:underline"
+                >
+                  <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  {linkCopied
+                    ? ar ? 'نُسخ الرابط ✓' : 'Link copied ✓'
+                    : ar ? 'انسخ رابط هذه المرحلة للطلاب' : 'Copy link to this stage for students'}
+                </button>
               </div>
             </div>
 
@@ -366,6 +410,16 @@ export const FoundationPathwayView: React.FC<FoundationPathwayViewProps> = ({ la
                   {ar
                     ? 'يمكنك الاطلاع على المرحلة، لكن أكمل بوابات المتطلبات أولاً قبل تسجيل اجتيازها.'
                     : 'You can preview this stage, but pass its prerequisite gates before recording your own.'}
+                </p>
+              )}
+              {STAGE_LABS[stage.id] && (
+                <p className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
+                  {ar ? 'مختبرات تفاعلية مكتملة: ' : 'Hands-on labs completed: '}
+                  <span dir="ltr" className="font-mono">
+                    {STAGE_LABS[stage.id]!.filter((l) => completedLabs.includes(l)).length}/{STAGE_LABS[stage.id]!.length}
+                  </span>
+                  <span className="text-slate-400">· {ar ? 'تجدها أسفل هذه البطاقة' : 'below this card'}</span>
                 </p>
               )}
               <fieldset className="space-y-2" disabled={!stageOpen}>
@@ -419,6 +473,13 @@ export const FoundationPathwayView: React.FC<FoundationPathwayViewProps> = ({ la
             </aside>
           </div>
         </div>
+
+        <FoundationLabs
+          lang={lang}
+          stageId={stage.id}
+          completed={completedLabs}
+          onComplete={(id) => setCompletedLabs((done) => markLabComplete(done, id))}
+        />
 
         {/* Spiral threads */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -602,7 +663,7 @@ export const FoundationPathwayView: React.FC<FoundationPathwayViewProps> = ({ la
 
         <div className={`${card} p-5 flex flex-col md:flex-row gap-5 md:items-center`}>
           <div className="flex items-start gap-3 md:w-1/3">
-            <MessageSquareQuote className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
+            <Users className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{ar ? 'بطاقة النقد البنّاء' : 'Peer critique card'}</p>
               <p className="text-xs text-slate-600 dark:text-slate-400">

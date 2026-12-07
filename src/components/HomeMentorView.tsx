@@ -579,6 +579,25 @@ export const HomeMentorView: React.FC<HomeMentorViewProps> = ({
                       {lang === 'ar' ? 'ابدأ المختبر الموصى به مباشرة' : 'Launch Recommended Lab'}
                     </button>
                   </div>
+                  {diagResult.score <= 1 && (
+                    <div className="mt-2 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs sm:text-sm text-amber-900 dark:text-amber-100 space-y-2">
+                      <p>
+                        {lang === 'ar'
+                          ? 'إذا كانت الدوائر والبرمجة جديدة عليك تماماً، فابدأ بالمسار التأسيسي: مختبرات تفاعلية للمراحل 1–3 تبنيك خطوة بخطوة قبل المسار الأول.'
+                          : 'If circuits and coding are completely new to you, start with the Foundation Pathway: hands-on Stage 1–3 labs build you up step by step before Track 1.'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDiagnosticOpen(false);
+                          onNavigate('pathway');
+                        }}
+                        className="font-semibold underline underline-offset-2"
+                      >
+                        {lang === 'ar' ? 'افتح المسار التأسيسي' : 'Open the Foundation Pathway'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
 

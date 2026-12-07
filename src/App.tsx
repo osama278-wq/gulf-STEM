@@ -10,6 +10,7 @@ import { MentorCvPortfolioView } from './components/MentorCvPortfolioView';
 import { ReferenceDrawer, ReferencePageView } from './components/ReferenceView';
 import { TopHeader } from './components/TopHeader';
 import { createInitialStudioState } from './data/seedState';
+import type { StageId } from './data/foundationPathway';
 import type { LabModuleId, TrackNumber } from './lib/diagnosticQuiz';
 import { t, UI_STRINGS } from './lib/i18n';
 import { loadStudioState, performOp, type StudioMode } from './lib/studioClient';
@@ -32,10 +33,28 @@ import type {
   Theme,
 } from './types';
 
+const NAV_IDS: NavSection[] = ['home', 'pathway', 'tracks', 'lab', 'projects', 'cv', 'reference'];
+
+/** Reads shareable deep links such as #pathway/S3 or #projects. */
+function parseHash(): { nav: NavSection; stage?: StageId } {
+  if (typeof window === 'undefined') return { nav: 'home' };
+  const [nav, stage] = window.location.hash.replace(/^#\/?/, '').split('/');
+  return {
+    nav: NAV_IDS.includes(nav as NavSection) ? (nav as NavSection) : 'home',
+    stage: /^S[1-9]$/.test(stage ?? '') ? (stage as StageId) : undefined,
+  };
+}
+
+function hashFor(nav: NavSection, stage?: StageId): string {
+  if (nav === 'home') return '';
+  return nav === 'pathway' && stage ? `#pathway/${stage}` : `#${nav}`;
+}
+
 export default function App() {
   const [lang, setLang] = useState<Language>('en');
   const [theme, setTheme] = useState<Theme>('light');
-  const [activeNav, setActiveNav] = useState<NavSection>('home');
+  const [activeNav, setActiveNav] = useState<NavSection>(() => parseHash().nav);
+  const [pathwayStage, setPathwayStage] = useState<StageId | undefined>(() => parseHash().stage);
   const [selectedTrack, setSelectedTrack] = useState<TrackNumber>(1);
   const [activeLabModule, setActiveLabModule] = useState<LabModuleId>('lamp');
   const [referenceDrawerOpen, setReferenceDrawerOpen] = useState(false);
@@ -56,6 +75,26 @@ export default function App() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [lang]);
+
+  // Keep the URL shareable (#pathway/S3) and start each section at the top
+  useEffect(() => {
+    const want = hashFor(activeNav, pathwayStage);
+    if (window.location.hash !== want) {
+      window.history.pushState(null, '', want || window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeNav]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const h = parseHash();
+      setActiveNav(h.nav);
+      setPathwayStage(h.stage);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   // Sync HTML .dark class for Tailwind v4 @custom-variant dark
   useEffect(() => {
@@ -193,6 +232,11 @@ export default function App() {
             {activeNav === 'pathway' && (
               <FoundationPathwayView
                 lang={lang}
+                initialStageId={pathwayStage}
+                onStageChange={(id) => {
+                  setPathwayStage(id);
+                  window.history.replaceState(null, '', hashFor('pathway', id));
+                }}
                 onOpenTrack={(track) => {
                   setSelectedTrack(track);
                   setActiveNav('tracks');
