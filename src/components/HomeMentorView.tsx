@@ -87,8 +87,8 @@ export const HomeMentorView: React.FC<HomeMentorViewProps> = ({
               <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs sm:text-sm text-slate-200">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" aria-hidden="true" />
                 {lang === 'ar'
-                  ? 'للصفوف 10–12 في دول الخليج العربي'
-                  : 'For Grades 10–12 across the Arab Gulf'}
+                  ? 'للأعمار 11–14 والصفوف 10–12 في دول الخليج العربي'
+                  : 'For ages 11–14 and Grades 10–12 across the Arab Gulf'}
               </p>
 
               <h1 className="text-4xl sm:text-5xl lg:text-[3.6rem] font-extrabold tracking-tight leading-[1.05] [text-wrap:balance]">
@@ -122,6 +122,24 @@ export const HomeMentorView: React.FC<HomeMentorViewProps> = ({
                   <span>{lang === 'ar' ? 'افتح مختبر PRIMM' : 'Open the PRIMM lab'}</span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('pathway')}
+                className="group flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-start hover:border-amber-300/70 transition-colors"
+              >
+                <span className="space-y-0.5">
+                  <span className="block text-sm font-semibold text-amber-200">
+                    {lang === 'ar' ? 'عمرك 11–14 أو مبتدئ تماماً؟' : 'Aged 11–14 or a complete beginner?'}
+                  </span>
+                  <span className="block text-xs text-slate-300">
+                    {lang === 'ar'
+                      ? 'ابدأ المسار التأسيسي: 9 مراحل · 160 ساعة · من Scratch إلى ESP32'
+                      : 'Start the Foundation Pathway: 9 stages · 160 h · Scratch to ESP32'}
+                  </span>
+                </span>
+                <ArrowIcon className="w-5 h-5 shrink-0 text-amber-300 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+              </button>
 
               {/* Student XP milestone */}
               <div className="max-w-md rounded-2xl border border-white/10 bg-white/[0.04] p-4 space-y-2.5">

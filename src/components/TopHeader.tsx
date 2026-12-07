@@ -13,7 +13,7 @@ interface TopHeaderProps {
   onToggleTheme: () => void;
 }
 
-const NAV_ITEMS: NavSection[] = ['home', 'tracks', 'lab', 'projects', 'cv'];
+const NAV_ITEMS: NavSection[] = ['home', 'pathway', 'tracks', 'lab', 'projects', 'cv'];
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
   lang,
@@ -53,7 +53,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {/* Zone 2: 5 Clean Single-Line Nav Links */}
         <nav
           aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation'}
-          className="hidden lg:flex items-center gap-5 xl:gap-6"
+          className="hidden xl:flex items-center gap-5"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeNav === item;
@@ -119,7 +119,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={t(UI_STRINGS.header.menu, lang)}
             aria-expanded={mobileMenuOpen}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             {mobileMenuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -134,7 +134,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       {mobileMenuOpen && (
         <nav
           aria-label={lang === 'ar' ? 'قائمة الجوال' : 'Mobile navigation'}
-          className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 space-y-1"
+          className="xl:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 space-y-1"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeNav === item;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AiMentorDrawer } from './components/AiMentorDrawer';
 import { BrandMark } from './components/BrandMark';
+import { FoundationPathwayView } from './components/FoundationPathwayView';
 import { GulfProjectsView } from './components/GulfProjectsView';
 import { HomeMentorView } from './components/HomeMentorView';
 import { InteractiveLabView } from './components/InteractiveLabView';
@@ -189,6 +190,16 @@ export default function App() {
               />
             )}
 
+            {activeNav === 'pathway' && (
+              <FoundationPathwayView
+                lang={lang}
+                onOpenTrack={(track) => {
+                  setSelectedTrack(track);
+                  setActiveNav('tracks');
+                }}
+              />
+            )}
+
             {activeNav === 'tracks' && (
               <LearningTracksView
                 lang={lang}
@@ -268,8 +279,8 @@ export default function App() {
             </div>
             <p className="leading-relaxed max-w-sm">
               {lang === 'ar'
-                ? 'مختبر ذاتي ثنائي اللغة لطلاب الصفوف 10–12 في دول الخليج العربي: Arduino و ESP32 والروبوتات وإنترنت الأشياء.'
-                : 'A bilingual, self-directed lab for Grades 10–12 across the GCC: Arduino, ESP32, robotics and IoT.'}
+                ? 'مختبر ذاتي ثنائي اللغة لطلاب دول الخليج العربي: مسار تأسيسي للأعمار 11–14، ومسارات إتقان للصفوف 10–12 في Arduino و ESP32 والروبوتات وإنترنت الأشياء.'
+                : 'A bilingual, self-directed lab for GCC students: a foundation pathway for ages 11–14 and mastery tracks for Grades 10–12 in Arduino, ESP32, robotics and IoT.'}
             </p>
           </div>
           <div className="space-y-2">
@@ -281,7 +292,7 @@ export default function App() {
             </p>
           </div>
           <nav aria-label={lang === 'ar' ? 'روابط التذييل' : 'Footer links'} className="flex flex-col items-start gap-2">
-            {(['projects', 'reference', 'cv'] as NavSection[]).map((nav) => (
+            {(['pathway', 'projects', 'reference', 'cv'] as NavSection[]).map((nav) => (
               <button
                 key={nav}
                 type="button"

@@ -344,6 +344,255 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
       en: 'Measuring elapsed milliseconds with subtraction instead of delay() so buttons, sensors, and safety checks remain responsive at all times.',
       ar: 'حساب الزمن المنقضي بالطرح بدلاً من delay() لضمان استجابة الأزرار والمستشعرات وفحوصات الأمان باستمرار.',
     },
+  },  // Foundation Pathway terms (ages 11–14) — bilingual glossary §15.2 of the curriculum research report
+  {
+    id: 'g-algorithm',
+    termEn: 'Algorithm',
+    termAr: 'خوارزمية',
+    definition: {
+      en: 'An ordered, unambiguous list of logical steps that solves a problem or completes a task.',
+      ar: 'خطوات منطقية مرتبة ومتسلسلة لحل مشكلة أو أداء مهمة.',
+    },
+  },
+  {
+    id: 'g-decomposition',
+    termEn: 'Decomposition',
+    termAr: 'تجزئة المشكلة',
+    definition: {
+      en: 'Breaking a big challenge into small parts that are easier to design and test one at a time.',
+      ar: 'تقسيم التحدي الكبير إلى أجزاء صغيرة يسهل تصميمها واختبارها كلٌّ على حدة.',
+    },
+  },
+  {
+    id: 'g-abstraction',
+    termEn: 'Abstraction',
+    termAr: 'التجريد',
+    definition: {
+      en: 'Focusing on the essential idea and hiding operational details that do not matter right now.',
+      ar: 'التركيز على الفكرة الأساسية وإخفاء التفاصيل التشغيلية غير الضرورية في هذه اللحظة.',
+    },
+  },
+  {
+    id: 'g-ipo',
+    termEn: 'Input–Process–Output (IPO)',
+    termAr: 'مدخلات–معالجة–مخرجات',
+    symbol: 'Sensor → MCU → Actuator',
+    definition: {
+      en: 'A systems model: every automated device reads inputs, processes them with rules, and produces outputs.',
+      ar: 'نموذج للأنظمة: كل جهاز آلي يقرأ مدخلات ويعالجها وفق قواعد ثم يُنتج مخرجات.',
+    },
+  },
+  {
+    id: 'g-variable',
+    termEn: 'Variable',
+    termAr: 'متغيّر',
+    symbol: 'int distanceCm = 0;',
+    definition: {
+      en: 'A named place in memory holding a value that can change, such as a temperature or a distance.',
+      ar: 'موقع مُسمّى في الذاكرة يحفظ قيمة قابلة للتحديث مثل درجة الحرارة أو المسافة.',
+    },
+  },
+  {
+    id: 'g-conditional',
+    termEn: 'Conditional Statement',
+    termAr: 'جملة شرطية',
+    symbol: 'if / else if / else',
+    definition: {
+      en: 'An instruction that runs an action only when a logical condition is true.',
+      ar: 'تعليمة تنفّذ إجراءً محدداً فقط عند تحقق شرط منطقي.',
+    },
+  },
+  {
+    id: 'g-loop',
+    termEn: 'Loop / Iteration',
+    termAr: 'حلقة تكرار',
+    symbol: 'for · while · loop()',
+    definition: {
+      en: 'A structure that repeats a group of instructions a set number of times or while a condition holds.',
+      ar: 'بنية برمجية تعيد تنفيذ مجموعة أوامر تلقائياً وفق عدد محدد أو ما دام شرط معين متحققاً.',
+    },
+  },
+  {
+    id: 'g-function',
+    termEn: 'Function',
+    termAr: 'دالة برمجية',
+    symbol: 'void driveForward(int speed)',
+    definition: {
+      en: 'A named block of instructions that performs one job and can be called whenever it is needed.',
+      ar: 'كتلة أوامر مسمّاة تؤدي وظيفة محددة ويمكن استدعاؤها عند الحاجة.',
+    },
+  },
+  {
+    id: 'g-debugging',
+    termEn: 'Debugging',
+    termAr: 'تتبّع الأخطاء وإصلاحها',
+    definition: {
+      en: 'Systematically testing code and circuit to find the cause of a fault — form a hypothesis, measure, then fix.',
+      ar: 'الفحص المنهجي للكود والدائرة لاكتشاف سبب العطل ومعالجته: فرضية، ثم قياس، ثم إصلاح.',
+    },
+  },
+  {
+    id: 'g-failure-artifact',
+    termEn: 'Failure Artifact',
+    termAr: 'أثر الإخفاق',
+    definition: {
+      en: 'A documented record of something that failed: what you expected, what you measured, and how you fixed it.',
+      ar: 'سجل موثّق لتجربة أخفقت: ما توقعته، وما قِسته، وكيف أصلحته.',
+    },
+  },
+  {
+    id: 'g-circuit',
+    termEn: 'Electric Circuit',
+    termAr: 'دائرة كهربائية',
+    definition: {
+      en: 'A closed path that lets current flow from the power source and back to it.',
+      ar: 'مسار مغلق يسمح بمرور التيار الكهربائي من مصدر الطاقة والعودة إليه.',
+    },
+  },
+  {
+    id: 'g-ohm',
+    termEn: 'Voltage · Current · Resistance (Ohm’s Law)',
+    termAr: 'الجهد · التيار · المقاومة (قانون أوم)',
+    symbol: 'V = I × R',
+    definition: {
+      en: 'Voltage (V) pushes charge, current (A or mA) is the flow rate, and resistance (Ω) opposes the flow.',
+      ar: 'الجهد (V) يدفع الشحنات، والتيار (A أو mA) هو معدل تدفقها، والمقاومة (Ω) تمانع مرورها.',
+    },
+  },
+  {
+    id: 'g-series-parallel',
+    termEn: 'Series / Parallel',
+    termAr: 'التوصيل على التوالي / التوازي',
+    definition: {
+      en: 'Series shares one path for the current; parallel splits it into branches that share the same voltage.',
+      ar: 'التوالي مسار واحد مشترك للتيار، أما التوازي فمسارات متفرعة متساوية الجهد.',
+    },
+  },
+  {
+    id: 'g-short',
+    termEn: 'Short Circuit',
+    termAr: 'دائرة قصر',
+    definition: {
+      en: 'An unintended direct link between + and − that causes very high current and dangerous heat. Unplug immediately.',
+      ar: 'تلامس مباشر غير مقصود بين الموجب والسالب يسبب تياراً مرتفعاً وحرارة خطيرة. افصل الطاقة فوراً.',
+    },
+  },
+  {
+    id: 'g-polarity',
+    termEn: 'Polarity',
+    termAr: 'القطبية',
+    symbol: 'LED: long leg = +',
+    definition: {
+      en: 'The correct direction for connecting the positive (+) and negative (−) terminals of a component.',
+      ar: 'اتجاه التوصيل الصحيح للطرف الموجب (+) والطرف السالب (−) في العنصر.',
+    },
+  },
+  {
+    id: 'g-breadboard',
+    termEn: 'Breadboard',
+    termAr: 'لوحة التجارب',
+    definition: {
+      en: 'A solderless board with hidden internal connection strips for building and testing circuits quickly.',
+      ar: 'لوحة بلا لحام تحتوي على شرائط توصيل داخلية لبناء الدوائر واختبارها بسرعة.',
+    },
+  },
+  {
+    id: 'g-microcontroller',
+    termEn: 'Microcontroller',
+    termAr: 'متحكم دقيق',
+    symbol: 'Uno (5V) · ESP32 (3.3V)',
+    definition: {
+      en: 'A small embedded computer chip that reads sensor signals and controls actuators directly.',
+      ar: 'شريحة حاسوبية مدمجة صغيرة تقرأ إشارات الحساسات وتتحكم في المشغّلات مباشرة.',
+    },
+  },
+  {
+    id: 'g-digital-analog',
+    termEn: 'Digital vs. Analog Signal',
+    termAr: 'الإشارة الرقمية مقابل التماثلية',
+    symbol: 'HIGH/LOW · analogRead()',
+    definition: {
+      en: 'A digital signal has two states (HIGH/LOW); an analog input is a continuous voltage converted to a number by the ADC.',
+      ar: 'الإشارة الرقمية لها حالتان فقط (HIGH/LOW)، أما المدخل التماثلي فجهد متغير مستمر يحوّله ADC إلى قيمة رقمية.',
+    },
+  },
+  {
+    id: 'g-serial',
+    termEn: 'Serial Communication',
+    termAr: 'الاتصال التسلسلي',
+    symbol: 'Serial.begin(9600)',
+    definition: {
+      en: 'Exchanging text and numbers between the board and the computer for testing and display.',
+      ar: 'تبادل البيانات النصية والرقمية بين اللوحة والحاسوب لأغراض الفحص والعرض.',
+    },
+  },
+  {
+    id: 'g-sensor-actuator',
+    termEn: 'Sensor / Actuator',
+    termAr: 'الحسّاس / المشغّل',
+    definition: {
+      en: 'A sensor turns a physical quantity (heat, light, distance) into an electrical signal; an actuator turns a signal into motion, sound or action.',
+      ar: 'الحسّاس يحوّل كمية فيزيائية (حرارة، ضوء، مسافة) إلى إشارة كهربائية، والمشغّل يحوّل الإشارة إلى حركة أو صوت أو فعل.',
+    },
+  },
+  {
+    id: 'g-transistor-relay',
+    termEn: 'Transistor / Relay',
+    termAr: 'الترانزستور / المرحّل',
+    definition: {
+      en: 'Electronic switches that let a weak control signal safely switch a bigger load; a relay also isolates the two circuits.',
+      ar: 'مفاتيح إلكترونية تتيح لإشارة ضعيفة التحكم بأمان في حِمل أكبر، والمرحّل يعزل الدائرتين عن بعضهما أيضاً.',
+    },
+  },
+  {
+    id: 'g-hbridge',
+    termEn: 'Motor Driver (H-Bridge)',
+    termAr: 'وحدة قيادة المحركات (قنطرة H)',
+    symbol: 'IN1/IN2 · ENA (PWM)',
+    definition: {
+      en: 'A circuit that controls a motor’s direction and speed without overloading the microcontroller.',
+      ar: 'دائرة تتحكم في اتجاه دوران المحرك وسرعته دون إجهاد المتحكم.',
+    },
+  },
+  {
+    id: 'g-feedback',
+    termEn: 'Feedback Control',
+    termAr: 'التحكم بالتغذية الراجعة',
+    symbol: 'sense → think → act',
+    definition: {
+      en: 'Continuously adjusting actuator commands based on live sensor readings — the basis of every autonomous robot.',
+      ar: 'تعديل أوامر المشغّلات باستمرار استناداً إلى القراءات الفعلية من الحساسات — وهو أساس كل روبوت ذاتي الحركة.',
+    },
+  },
+  {
+    id: 'g-buses',
+    termEn: 'I2C / SPI / UART',
+    termAr: 'نواقل الاتصال الرقمي',
+    symbol: 'SDA/SCL · MOSI/MISO · TX/RX',
+    definition: {
+      en: 'Standard protocols for exchanging data between the microcontroller, displays and digital sensors.',
+      ar: 'بروتوكولات قياسية لتبادل البيانات بين المتحكم والشاشات والحساسات الرقمية.',
+    },
+  },
+  {
+    id: 'g-iot',
+    termEn: 'Internet of Things (IoT)',
+    termAr: 'إنترنت الأشياء',
+    symbol: 'Perception · Network · Cloud · App',
+    definition: {
+      en: 'Physical devices with sensors that connect to networks to share data and automate decisions, organised in four layers.',
+      ar: 'أجهزة مادية مزودة بحساسات تتصل بالشبكات لتبادل البيانات وأتمتة القرارات، وتنتظم في أربع طبقات.',
+    },
+  },
+  {
+    id: 'g-privacy',
+    termEn: 'Cybersecurity & Privacy',
+    termAr: 'الأمن السيبراني والخصوصية',
+    symbol: 'secrets.h',
+    definition: {
+      en: 'Protecting devices, data and passwords: keep credentials out of shared code and never collect personal data you do not need.',
+      ar: 'حماية الأجهزة والبيانات وكلمات المرور: أبقِ بيانات الاعتماد خارج الكود المشترك، ولا تجمع بيانات شخصية لا تحتاجها.',
+    },
   },
 ];
 
