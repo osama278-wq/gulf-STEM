@@ -4,11 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#070d1c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Arab Gulf STEM Lab" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <title>Arab Gulf STEM Lab | مختبر STEM للخليج العربي</title>
     <meta
       name="description"
-      content="Arab Gulf STEM Lab — a bilingual Arabic/English self-directed lab for Arduino, ESP32, robotics and IoT, led by Eng. Osama Khairallah Omar Al-Sharif for GCC high-school students (Grades 10–12)."
+      content="Arab Gulf STEM Lab — a bilingual Arabic/English self-directed lab for Arduino, ESP32, robotics and IoT, led by Eng. Osama Khairallah Omar Al-Sharif for GCC high-school students (Grades 10–12). مختبر STEM للخليج العربي ثنائي اللغة لطلاب الصفوف 10–12."
+    />
+    <meta
+      name="keywords"
+      content="Arab Gulf STEM Lab, مختبر STEM للخليج العربي, Arduino Uno, ESP32, Robotics, IoT, Oman MoE, UAE MoE, Saudi MOE, PRIMM, Eng. Osama Al-Sharif"
     />
     <meta property="og:title" content="Arab Gulf STEM Lab | مختبر STEM للخليج العربي" />
     <meta
@@ -16,7 +24,41 @@
       content="Master Circuit Physics, Arduino C++, Python/ROS Robotics, 3.3V ESP32 IoT, MIT App Inventor, 3D Printing & Edge AI through PRIMM labs and Gulf Capstones."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_OM" />
+    <meta property="og:site_name" content="Arab Gulf STEM Lab" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Arab Gulf STEM Lab | مختبر STEM للخليج العربي" />
+    <meta
+      name="twitter:description"
+      content="Bilingual GCC Grades 10–12 Embedded Engineering, Arduino, ESP32 & Robotics Studio."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "EducationalOrganization",
+        "name": "Arab Gulf STEM Lab",
+        "alternateName": "مختبر STEM للخليج العربي",
+        "description": "Bilingual Arabic/English self-directed EdTech engineering studio for Arab Gulf high school students (Grades 10–12) mastering Arduino Uno, ESP32, Robotics, and IoT via PRIMM labs.",
+        "inLanguage": ["en", "ar"],
+        "areaServed": ["OM", "AE", "SA", "QA", "KW", "BH"],
+        "founder": {
+          "@type": "Person",
+          "name": "Osama Khairallah Omar Al-Sharif",
+          "jobTitle": "AI, Robotics & Educational Technology Specialist"
+        },
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Four-Track Embedded Engineering Curriculum",
+          "itemListElement": [
+            { "@type": "Course", "name": "Track 1: Physics of Circuits & Arduino C++ (5V TTL)" },
+            { "@type": "Course", "name": "Track 2: Robotics, Actuators & Python/ROS Control (L298N)" },
+            { "@type": "Course", "name": "Track 3: 3.3V ESP32, IoT MQTT & MIT App Inventor" },
+            { "@type": "Course", "name": "Track 4: Gulf Applied Capstones, 3D Printing & Edge AI" }
+          ]
+        }
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

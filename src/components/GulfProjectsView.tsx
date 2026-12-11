@@ -20,8 +20,15 @@ import {
 } from 'lucide-react';
 import { FLAGSHIP_PROJECT, GULF_PROJECTS } from '../data/curriculum';
 import { FLAGSHIP_IRRIGATION_META } from '../data/flagshipIrrigationModule';
+import {
+  GCC_STANDARD_FRAMEWORKS,
+  GCC_STANDARD_LIST,
+  getProjectGccStandards,
+} from '../data/gccStandards';
+import type { LabModuleId } from '../lib/diagnosticQuiz';
 import { t, UI_STRINGS } from '../lib/i18n';
 import type {
+  GccStandardCode,
   GulfProject,
   Language,
   MentorContext,
@@ -35,7 +42,7 @@ interface GulfProjectsViewProps {
   lang: Language;
   bookmarkedIds: string[];
   onToggleBookmark: (projectId: string) => void;
-  onLaunchLab: (moduleId?: 'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi') => void;
+  onLaunchLab: (moduleId?: LabModuleId) => void;
   onOpenMentor: (ctx: MentorContext) => void;
 }
 
@@ -52,7 +59,7 @@ const LEVEL_OPTIONS: Array<'all' | 1 | 2 | 3 | 4> = ['all', 1, 2, 3, 4];
 
 type BriefTab = 'overview' | 'code' | 'hardware' | 'rubric';
 type Scope = 'all' | 'signature';
-type LabModule = 'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi';
+type LabModule = LabModuleId;
 
 const isEsp32Platform = (project: GulfProject) =>
   project.platform.toLowerCase().includes('esp32');
@@ -150,6 +157,7 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
 }) => {
   const [selectedLevel, setSelectedLevel] = useState<'all' | 1 | 2 | 3 | 4>('all');
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('all');
+  const [selectedStandard, setSelectedStandard] = useState<'all' | GccStandardCode>('all');
   const [activeProject, setActiveProject] = useState<GulfProject | null>(null);
   const [briefTab, setBriefTab] = useState<BriefTab>('overview');
   const [copiedCode, setCopiedCode] = useState(false);
@@ -163,9 +171,12 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
       const scopeOk = scope === 'all' || p.signature;
       const levelOk = selectedLevel === 'all' || p.level === selectedLevel;
       const catOk = selectedCategory === 'all' || p.category === selectedCategory;
-      return scopeOk && levelOk && catOk;
+      const stdOk =
+        selectedStandard === 'all' ||
+        getProjectGccStandards(p).some((tag) => tag.framework === selectedStandard);
+      return scopeOk && levelOk && catOk && stdOk;
     });
-  }, [scope, selectedLevel, selectedCategory]);
+  }, [scope, selectedLevel, selectedCategory, selectedStandard]);
 
   const handleOpenBrief = (project: GulfProject) => {
     setActiveProject(project);
@@ -358,6 +369,40 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
               );
             })}
           </div>
+          {/* GCC Curriculum Standards Filter Pills */}
+          <div
+            role="group"
+            aria-label={lang === 'ar' ? 'تصفية حسب المعايير التعليمية الخليجية' : 'Filter by GCC curriculum standards'}
+            className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-fit"
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedStandard('all')}
+              aria-pressed={selectedStandard === 'all'}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                selectedStandard === 'all'
+                  ? 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              {lang === 'ar' ? 'جميع المعايير الخليجية' : 'All GCC Standards'}
+            </button>
+            {GCC_STANDARD_LIST.map((fw) => (
+              <button
+                key={fw}
+                type="button"
+                onClick={() => setSelectedStandard(fw)}
+                aria-pressed={selectedStandard === fw}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                  selectedStandard === fw
+                    ? 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {t(GCC_STANDARD_FRAMEWORKS[fw].short, lang)}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -375,6 +420,7 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
               setScope('all');
               setSelectedLevel('all');
               setSelectedCategory('all');
+              setSelectedStandard('all');
             }}
             className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800"
           >
@@ -561,6 +607,19 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                     <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
                       <BidiText text={t(project.summary, lang)} lang={lang} />
                     </p>
+
+                    <div className="flex flex-wrap items-center gap-1 pt-1">
+                      {getProjectGccStandards(project)
+                        .slice(0, 3)
+                        .map((std) => (
+                          <span
+                            key={`${project.id}-${std.code}`}
+                            className="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10.5px] font-medium text-slate-600 dark:text-slate-300"
+                          >
+                            {t(GCC_STANDARD_FRAMEWORKS[std.framework].short, lang)}
+                          </span>
+                        ))}
+                    </div>
                   </div>
                 </div>
 

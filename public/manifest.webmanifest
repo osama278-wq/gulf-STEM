@@ -1,0 +1,21 @@
+{
+  "name": "Arab Gulf STEM Lab | مختبر STEM للخليج العربي",
+  "short_name": "Gulf STEM Lab",
+  "description": "Bilingual Arabic/English self-directed EdTech engineering studio for Arab Gulf high school students mastering Arduino Uno, ESP32, Robotics, and IoT.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070d1c",
+  "theme_color": "#070d1c",
+  "lang": "en",
+  "dir": "auto",
+  "categories": ["education", "science", "utilities"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

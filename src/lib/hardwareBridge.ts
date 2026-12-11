@@ -153,6 +153,141 @@ export function buildDownloadableIno(params: {
   return `${header}${trimmedCode}\n`;
 }
 
+export interface IntelHexParseResult {
+  ok: boolean;
+  bytes: Uint8Array;
+  pageCount: number;
+  error?: string;
+}
+
+/**
+ * Pure Intel HEX (.hex) parser for STK500v1 Arduino Uno browser flashing.
+ * Validates record format and 8-bit two's-complement checksum on every data line.
+ */
+export function parseIntelHex(hexText: string, pageSize = 128): IntelHexParseResult {
+  const lines = hexText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length === 0) {
+    return { ok: false, bytes: new Uint8Array(), pageCount: 0, error: 'Empty Intel HEX file.' };
+  }
+
+  let maxAddress = 0;
+  const segments: Array<{ addr: number; data: number[] }> = [];
+
+  for (const line of lines) {
+    if (!line.startsWith(':') || line.length < 11) {
+      return { ok: false, bytes: new Uint8Array(), pageCount: 0, error: 'Invalid Intel HEX record prefix.' };
+    }
+    const byteCount = parseInt(line.slice(1, 3), 16);
+    const addr = parseInt(line.slice(3, 7), 16);
+    const recType = parseInt(line.slice(7, 9), 16);
+    if (Number.isNaN(byteCount) || Number.isNaN(addr) || Number.isNaN(recType)) {
+      return { ok: false, bytes: new Uint8Array(), pageCount: 0, error: 'Malformed Intel HEX header.' };
+    }
+    const expectedLen = 1 + 2 + 4 + 2 + byteCount * 2 + 2;
+    if (line.length !== expectedLen) {
+      return { ok: false, bytes: new Uint8Array(), pageCount: 0, error: 'Intel HEX line length mismatch.' };
+    }
+    let sum = byteCount + ((addr >> 8) & 0xff) + (addr & 0xff) + recType;
+    const data: number[] = [];
+    for (let i = 0; i < byteCount; i++) {
+      const b = parseInt(line.slice(9 + i * 2, 11 + i * 2), 16);
+      if (Number.isNaN(b)) {
+        return { ok: false, bytes: new Uint8Array(), pageCount: 0, error: 'Invalid hex byte in payload.' };
+      }
+      data.push(b);
+      sum += b;
+    }
+    const checksum = parseInt(line.slice(9 + byteCount * 2, 11 + byteCount * 2), 16);
+    if (((sum + checksum) & 0xff) !== 0) {
+      return { ok: false, bytes: new Uint8Array(), pageCount: 0, error: 'Intel HEX checksum mismatch.' };
+    }
+    if (recType === 0x00) {
+      segments.push({ addr, data });
+      maxAddress = Math.max(maxAddress, addr + data.length);
+    } else if (recType === 0x01) {
+      break;
+    }
+  }
+
+  if (maxAddress === 0) {
+    return { ok: false, bytes: new Uint8Array(), pageCount: 0, error: 'No flashable data records found.' };
+  }
+  const paddedLength = Math.ceil(maxAddress / pageSize) * pageSize;
+  const image = new Uint8Array(paddedLength).fill(0xff);
+  for (const seg of segments) {
+    for (let i = 0; i < seg.data.length; i++) {
+      image[seg.addr + i] = seg.data[i];
+    }
+  }
+  return { ok: true, bytes: image, pageCount: paddedLength / pageSize };
+}
+
+/** Builds an Optiboot STK500v1 LOAD_ADDRESS (word address) command frame. */
+export function buildStk500LoadAddressFrame(byteAddress: number): Uint8Array {
+  const wordAddr = (byteAddress >> 1) & 0xffff;
+  return new Uint8Array([0x55, wordAddr & 0xff, (wordAddr >> 8) & 0xff, 0x20]);
+}
+
+/** Builds an Optiboot STK500v1 PROG_PAGE command frame for one flash page. */
+export function buildStk500ProgPageFrame(pageBytes: Uint8Array): Uint8Array {
+  const len = pageBytes.length;
+  const frame = new Uint8Array(5 + len);
+  frame[0] = 0x64; // STK_PROG_PAGE
+  frame[1] = (len >> 8) & 0xff;
+  frame[2] = len & 0xff;
+  frame[3] = 0x46; // 'F' Flash memory
+  frame.set(pageBytes, 4);
+  frame[4 + len] = 0x20; // Sync_CRC_EOP
+  return frame;
+}
+
+/** Pre-flight electrical safety checks shown before browser firmware flashing. */
+export function getFlashPreflightChecks(profileId: BoardProfileId): Array<{
+  id: string;
+  en: string;
+  ar: string;
+}> {
+  if (profileId === 'esp32') {
+    return [
+      {
+        id: 'esp_3v3',
+        en: 'Confirm no 5V sensor wire (e.g. HC-SR04 ECHO) is connected directly to 3.3V ESP32 GPIO.',
+        ar: 'تأكد من عدم توصيل أي سلك 5V مباشرةً بمنافذ ESP32 ذات 3.3V بدون مقسم 1kΩ/2kΩ.',
+      },
+      {
+        id: 'esp_strapping',
+        en: 'Disconnect external loads from strapping pins (GPIO0, GPIO2, GPIO12, GPIO15) during flash.',
+        ar: 'افصل أي أحمال خارجية عن منافذ الإقلاع (GPIO0, GPIO2, GPIO12, GPIO15) أثناء الرفع.',
+      },
+      {
+        id: 'esp_power',
+        en: 'Isolate motors, pumps, and relays from the ESP32 USB power rail.',
+        ar: 'اعزل المحركات والمضخات والمرحّلات عن خط تغذية USB للوحة ESP32.',
+      },
+    ];
+  }
+  return [
+    {
+      id: 'uno_uart',
+      en: 'Unplug jumper wires from D0 (RX) and D1 (TX) so Optiboot STK500v1 can sync.',
+      ar: 'افصل الأسلاك عن D0 (RX) و D1 (TX) حتى يتمكن Optiboot STK500v1 من المزامنة.',
+    },
+    {
+      id: 'uno_iso',
+      en: 'Keep L298N motors / servos powered from an isolated battery pack with Common GND.',
+      ar: 'أبقِ محركات L298N والسيرفو على بطارية معزولة مع ربط GND مشترك.',
+    },
+    {
+      id: 'uno_resistor',
+      en: 'Verify 220Ω series resistors on LEDs before energizing USB 5V.',
+      ar: 'تحقق من وجود مقاومات 220Ω مع مصابيح LED قبل توصيل تغذية USB 5V.',
+    },
+  ];
+}
+
 /**
  * Validates and sanitizes incoming /api/mentor request payloads before passing
  * them to the server-side Gemini Engineering Mentor service.

@@ -1,6 +1,21 @@
 export type Language = 'en' | 'ar';
 export type Theme = 'light' | 'dark';
-export type NavSection = 'home' | 'tracks' | 'lab' | 'projects' | 'cv' | 'reference';
+export type NavSection =
+  | 'home'
+  | 'tracks'
+  | 'lab'
+  | 'projects'
+  | 'cv'
+  | 'reference'
+  | 'supervisor';
+export type UserRole = 'guest' | 'student' | 'teacher';
+export type GccStandardCode = 'OMAN_MOE' | 'UAE_MOE' | 'SAUDI_MOE' | 'ARAB_EMBEDDED';
+
+export interface GccCurriculumTag {
+  framework: GccStandardCode;
+  code: string;
+  label: BilingualText;
+}
 export type PrimmStage = 'predict' | 'run' | 'investigate' | 'modify' | 'make';
 
 export interface BilingualText {
@@ -71,6 +86,15 @@ export interface RubricCriterion {
   }[];
 }
 
+export interface TeacherNotebookReview {
+  teacherName: string;
+  feedbackEn: string;
+  feedbackAr: string;
+  confirmedScores: Record<string, 1 | 2 | 3 | 4>;
+  confirmedTotal: number;
+  reviewedAt: string;
+}
+
 export interface NotebookEntry {
   id: string;
   lessonId: string;
@@ -82,6 +106,7 @@ export interface NotebookEntry {
   totalScore: number;
   maxScore: number;
   createdAt: string;
+  teacherReview?: TeacherNotebookReview;
 }
 
 export interface CtSkill {
@@ -171,6 +196,8 @@ export interface GulfProject {
   physicsFocus?: { title: BilingualText; formula: string; explanation: BilingualText };
   /** Second-language companion code (e.g. Python pyserial telemetry node) */
   companionCode?: { language: 'python' | 'cpp'; title: BilingualText; code: string; filename?: string };
+  /** GCC Ministry of Education & Arab Embedded Systems Competition alignment tags */
+  gccStandards?: GccCurriculumTag[];
 }
 
 /* ---------- Lab & Component Safety Encyclopedia (interactive cards) ---------- */
@@ -243,10 +270,56 @@ export interface OwaspChecklistItem {
   appliesTo: 'Level 3' | 'Level 4' | 'Level 3–4';
 }
 
+export interface SafetyAlertEvent {
+  id: string;
+  ruleTag: EncyclopediaRuleTag;
+  labModule: string;
+  summary: BilingualText;
+  createdAt: string;
+}
+
+export interface AuthSession {
+  token: string;
+  userId: string;
+  displayName: string;
+  role: 'student' | 'teacher';
+  cohortId: string;
+  cohortCode: string;
+  cohortName: BilingualText;
+}
+
+export interface CohortSettings {
+  assignedModule: string;
+  assignedProjectId: string | null;
+  strictPredictGate: boolean;
+}
+
+export interface CohortStudentSummary {
+  userId: string;
+  displayName: string;
+  role: 'student' | 'teacher';
+  lastSeenAt: string;
+  updatedAt: string;
+  currentStage: PrimmStage | 'completed';
+  predictSubmitted: boolean;
+  predictScore: number;
+  predictAttempts: number;
+  predictFailedAttempts: number;
+  stuckAtPredict: boolean;
+  xp: number;
+  avgCtMastery: number;
+  safetyAlerts: SafetyAlertEvent[];
+  mentorTier3Count: number;
+  verifiedHardwareModules: string[];
+  notebooks: NotebookEntry[];
+}
+
 export interface PrimmProgress {
   predictSubmitted: boolean;
   predictAnswers: Record<string, string>;
   predictScore: number;
+  predictAttempts?: number;
+  predictFailedAttempts?: number;
   runCompleted: boolean;
   investigateVisitedIds: string[];
   investigateCompleted: boolean;
@@ -264,6 +337,10 @@ export interface StudioState {
   notebooks: NotebookEntry[];
   bookmarkedProjectIds: string[];
   securityChecklistIds: string[];
+  safetyAlerts?: SafetyAlertEvent[];
+  mentorTier3Count?: number;
+  verifiedHardwareModules?: string[];
+  wiringChecksPassed?: string[];
 }
 
 export type MentorTier = 1 | 2 | 3;

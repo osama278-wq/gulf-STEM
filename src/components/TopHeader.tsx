@@ -1,29 +1,35 @@
 import React, { useState } from 'react';
-import { Languages, Menu, Moon, Sun, X } from 'lucide-react';
+import { GraduationCap, Languages, Menu, Moon, ShieldCheck, Sun, Users, X } from 'lucide-react';
 import { t, UI_STRINGS } from '../lib/i18n';
 import { BrandMark } from './BrandMark';
-import type { Language, NavSection, Theme } from '../types';
+import type { AuthSession, Language, NavSection, Theme } from '../types';
 
 interface TopHeaderProps {
   lang: Language;
   theme: Theme;
   activeNav: NavSection;
+  session: AuthSession | null;
   onSelectNav: (nav: NavSection) => void;
   onToggleLang: () => void;
   onToggleTheme: () => void;
+  onOpenAuth: () => void;
 }
 
-const NAV_ITEMS: NavSection[] = ['home', 'tracks', 'lab', 'projects', 'cv'];
+const BASE_NAV_ITEMS: NavSection[] = ['home', 'tracks', 'lab', 'projects', 'cv'];
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
   lang,
   theme,
   activeNav,
+  session,
   onSelectNav,
   onToggleLang,
   onToggleTheme,
+  onOpenAuth,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navItems: NavSection[] =
+    session?.role === 'teacher' ? [...BASE_NAV_ITEMS, 'supervisor'] : BASE_NAV_ITEMS;
 
   const handleNavClick = (section: NavSection) => {
     onSelectNav(section);
@@ -55,7 +61,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation'}
           className="hidden lg:flex items-center gap-5 xl:gap-6"
         >
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive = activeNav === item;
             return (
               <button
@@ -81,8 +87,35 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           })}
         </nav>
 
-        {/* Zone 3: Persistent Language & Theme Controls */}
+        {/* Zone 3: Classroom Account, Language & Theme Controls */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            className={`inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 text-xs font-semibold rounded-md border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${
+              session?.role === 'teacher'
+                ? 'border-amber-400/80 dark:border-amber-600 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200'
+                : session
+                ? 'border-teal-500/60 bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200'
+                : 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-teal-600 dark:hover:border-teal-400'
+            }`}
+          >
+            {session?.role === 'teacher' ? (
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            ) : session ? (
+              <GraduationCap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span className="max-w-[96px] truncate">
+              {session
+                ? session.displayName.split(' ')[0]
+                : lang === 'ar'
+                ? 'دخول الصف'
+                : 'Class Sign-In'}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={onToggleLang}
@@ -136,7 +169,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           aria-label={lang === 'ar' ? 'قائمة الجوال' : 'Mobile navigation'}
           className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 space-y-1"
         >
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive = activeNav === item;
             return (
               <button

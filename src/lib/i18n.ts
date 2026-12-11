@@ -20,6 +20,7 @@ export const UI_STRINGS = {
     projects: { en: 'Gulf Projects', ar: 'مشاريع الخليج' },
     cv: { en: 'Mentor CV & Portfolio', ar: 'السيرة الذاتية والإنجازات' },
     reference: { en: 'Reference', ar: 'الموسوعة والدعم' },
+    supervisor: { en: 'Supervisor', ar: 'لوحة المشرف' },
   },
   header: {
     switchLang: { en: 'العربية', ar: 'English' },

@@ -316,6 +316,31 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                     </p>
                   </div>
                 </div>
+
+                {nb.teacherReview && (
+                  <div className="rounded-lg border border-emerald-300/70 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30 p-3.5 space-y-1.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-emerald-900 dark:text-emerald-200">
+                        {lang === 'ar'
+                          ? `اعتماد وملاحظات المشرف (${nb.teacherReview.teacherName})`
+                          : `Supervisor Review (${nb.teacherReview.teacherName})`}
+                      </span>
+                      <span dir="ltr" className="font-mono font-bold text-emerald-800 dark:text-emerald-300">
+                        {nb.teacherReview.confirmedTotal}/{nb.maxScore}
+                      </span>
+                    </div>
+                    <p className="text-emerald-950 dark:text-emerald-100 leading-relaxed">
+                      <BidiText
+                        text={
+                          lang === 'ar'
+                            ? nb.teacherReview.feedbackAr
+                            : nb.teacherReview.feedbackEn
+                        }
+                        lang={lang}
+                      />
+                    </p>
+                  </div>
+                )}
               </article>
             ))}
           </div>

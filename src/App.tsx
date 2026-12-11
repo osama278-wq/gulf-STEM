@@ -1,28 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AiMentorDrawer } from './components/AiMentorDrawer';
 import { BrandMark } from './components/BrandMark';
+import { ClassroomAuthModal } from './components/ClassroomAuthModal';
 import { GulfProjectsView } from './components/GulfProjectsView';
 import { HomeMentorView } from './components/HomeMentorView';
 import { InteractiveLabView } from './components/InteractiveLabView';
 import { LearningTracksView } from './components/LearningTracksView';
 import { MentorCvPortfolioView } from './components/MentorCvPortfolioView';
 import { ReferenceDrawer, ReferencePageView } from './components/ReferenceView';
+import { SupervisorDashboardView } from './components/SupervisorDashboardView';
 import { TopHeader } from './components/TopHeader';
 import { createInitialStudioState } from './data/seedState';
 import type { LabModuleId, TrackNumber } from './lib/diagnosticQuiz';
 import { t, UI_STRINGS } from './lib/i18n';
-import { loadStudioState, performOp, type StudioMode } from './lib/studioClient';
+import {
+  hasUnsyncedGuestProgress,
+  loadStudioState,
+  performOp,
+  readGuestBackupState,
+  syncGuestProgressToAccount,
+  writeAuthSession,
+  type StudioMode,
+} from './lib/studioClient';
 import {
   applyAddNotebook,
   applyDeleteNotebook,
+  applyMarkWiringPassed,
   applyModify,
   applyPredict,
+  applyRecordSafetyAlert,
   applyStage,
   applyToggleBookmark,
   applyToggleSecurity,
+  applyVerifyHardwareSilicon,
   type ReducerResult,
 } from './lib/studioReducer';
 import type {
+  AuthSession,
+  BilingualText,
+  CohortSettings,
+  EncyclopediaRuleTag,
   Language,
   MentorContext,
   ModifyValidationResult,
@@ -44,11 +61,19 @@ export default function App() {
     createInitialStudioState(),
   );
   const [mode, setMode] = useState<StudioMode>('server');
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [cohortSettings, setCohortSettings] = useState<CohortSettings | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [syncingGuest, setSyncingGuest] = useState(false);
+  const [guestSyncNotice, setGuestSyncNotice] = useState('');
   const [loading, setLoading] = useState(true);
   const stateRef = useRef(studioState);
   stateRef.current = studioState;
   const modeRef = useRef(mode);
   modeRef.current = mode;
+
+  const guestBackup = readGuestBackupState();
+  const hasGuestToSync = Boolean(session && hasUnsyncedGuestProgress(guestBackup));
 
   // Sync HTML dir/lang attributes for seamless RTL/LTR switching
   useEffect(() => {
@@ -61,13 +86,15 @@ export default function App() {
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
-  // Load persisted studio state: Express backend first, browser guest storage as fallback
+  // Load persisted studio state: Express SQLite backend first, browser guest storage as fallback
   useEffect(() => {
     let alive = true;
-    void loadStudioState().then(({ state, mode: m }) => {
+    void loadStudioState().then(({ state, mode: m, session: s, cohortSettings: cs }) => {
       if (!alive) return;
       setStudioState(state);
       setMode(m);
+      setSession(s);
+      setCohortSettings(cs);
       setLoading(false);
     });
     return () => {
@@ -89,7 +116,11 @@ export default function App() {
   );
 
   const handleSubmitPredict = async (answers: Record<string, string>) => {
-    await run({ url: '/api/primm/predict', body: { answers } }, (s) => applyPredict(s, answers));
+    await run({ url: '/api/primm/predict', body: { answers } }, (s) =>
+      applyPredict(s, answers, {
+        strictPredictGate: Boolean(cohortSettings?.strictPredictGate),
+      }),
+    );
   };
 
   const handleMarkStage = async (
@@ -143,18 +174,108 @@ export default function App() {
     await run({ url: '/api/reset' }, () => ({ ok: true, state: createInitialStudioState() }));
   };
 
+  const handleRecordSafetyAlert = useCallback(
+    async (ruleTag: EncyclopediaRuleTag, labModule: string, summary: BilingualText) => {
+      await run(
+        { url: '/api/telemetry/safety-alert', body: { ruleTag, labModule, summary } },
+        (s) => applyRecordSafetyAlert(s, { ruleTag, labModule, summary }),
+      );
+    },
+    [run],
+  );
+
+  const handleMarkWiringPassed = useCallback(
+    async (moduleId: string) => {
+      await run({ url: '/api/telemetry/wiring-pass', body: { moduleId } }, (s) =>
+        applyMarkWiringPassed(s, moduleId),
+      );
+    },
+    [run],
+  );
+
+  const handleVerifyHardwareSilicon = useCallback(
+    async (moduleId: string) => {
+      await run({ url: '/api/telemetry/hardware-verify', body: { moduleId } }, (s) =>
+        applyVerifyHardwareSilicon(s, moduleId),
+      );
+    },
+    [run],
+  );
+
+  const handleSyncGuestProgress = async () => {
+    const backup = readGuestBackupState();
+    if (!backup) return;
+    setSyncingGuest(true);
+    try {
+      const res = await syncGuestProgressToAccount(backup);
+      if (res.ok) {
+        setStudioState(res.state);
+        setGuestSyncNotice(
+          lang === 'ar'
+            ? 'تمت مزامنة تقدم وضع الضيف إلى حساب الصف بنجاح.'
+            : 'Guest progress synced to your class account.',
+        );
+        window.setTimeout(() => setGuestSyncNotice(''), 4000);
+      }
+    } finally {
+      setSyncingGuest(false);
+    }
+  };
+
+  const handleSignOut = () => {
+    writeAuthSession(null);
+    setSession(null);
+    setCohortSettings(null);
+    if (activeNav === 'supervisor') setActiveNav('home');
+    setAuthModalOpen(false);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
       <TopHeader
         lang={lang}
         theme={theme}
         activeNav={activeNav}
+        session={session}
         onSelectNav={setActiveNav}
         onToggleLang={() => setLang((prev) => (prev === 'en' ? 'ar' : 'en'))}
         onToggleTheme={() =>
           setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
         }
+        onOpenAuth={() => setAuthModalOpen(true)}
       />
+
+      {hasGuestToSync && !loading && (
+        <div
+          role="status"
+          className="bg-teal-50 dark:bg-teal-950/60 border-b border-teal-200 dark:border-teal-900 text-teal-900 dark:text-teal-200 text-xs px-4 py-2 flex flex-wrap items-center justify-center gap-3"
+        >
+          <span>
+            {lang === 'ar'
+              ? 'يوجد تقدم محفوظ في وضع الضيف على هذا المتصفح.'
+              : 'Local Guest Mode progress is ready to sync to your class account.'}
+          </span>
+          <button
+            type="button"
+            disabled={syncingGuest}
+            onClick={() => void handleSyncGuestProgress()}
+            className="px-2.5 py-1 rounded bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:text-slate-950 text-white font-semibold"
+          >
+            {lang === 'ar'
+              ? 'مزامنة تقدم الضيف إلى حساب الصف'
+              : 'Sync Guest Progress to Class Account'}
+          </button>
+        </div>
+      )}
+
+      {guestSyncNotice && (
+        <div
+          role="status"
+          className="bg-emerald-50 dark:bg-emerald-950/60 border-b border-emerald-200 dark:border-emerald-900 text-emerald-900 dark:text-emerald-200 text-xs px-4 py-2 text-center font-medium"
+        >
+          {guestSyncNotice}
+        </div>
+      )}
 
       {mode === 'guest' && !loading && (
         <div
@@ -218,6 +339,12 @@ export default function App() {
                 onResetLesson={handleResetLesson}
                 onToggleSecurityItem={handleToggleSecurityItem}
                 onGoToPortfolio={() => setActiveNav('cv')}
+                strictPredictGate={Boolean(cohortSettings?.strictPredictGate)}
+                onSafetyAlert={(ruleTag, mod, summary) =>
+                  void handleRecordSafetyAlert(ruleTag, mod, summary)
+                }
+                onWiringPassed={(mod) => void handleMarkWiringPassed(mod)}
+                onVerifyHardwareSilicon={(mod) => void handleVerifyHardwareSilicon(mod)}
               />
             )}
 
@@ -251,6 +378,14 @@ export default function App() {
                 lang={lang}
                 securityChecklistIds={studioState.securityChecklistIds ?? []}
                 onToggleSecurityItem={handleToggleSecurityItem}
+              />
+            )}
+
+            {activeNav === 'supervisor' && session?.role === 'teacher' && (
+              <SupervisorDashboardView
+                lang={lang}
+                session={session}
+                onSettingsChanged={setCohortSettings}
               />
             )}
           </>
@@ -308,6 +443,27 @@ export default function App() {
         open={Boolean(mentorContext)}
         context={mentorContext}
         onClose={() => setMentorContext(null)}
+      />
+
+      <ClassroomAuthModal
+        lang={lang}
+        open={authModalOpen}
+        session={session}
+        hasGuestToSync={hasGuestToSync}
+        syncingGuest={syncingGuest}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthenticated={({ session: s, state: st, cohortSettings: cs }) => {
+          setSession(s);
+          setStudioState(st);
+          setCohortSettings(cs);
+          setMode('server');
+          setAuthModalOpen(false);
+          if (s.role === 'teacher') {
+            setActiveNav('supervisor');
+          }
+        }}
+        onSyncGuest={handleSyncGuestProgress}
+        onSignOut={handleSignOut}
       />
     </div>
   );

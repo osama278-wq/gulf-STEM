@@ -38,19 +38,22 @@ import type {
 } from '../types';
 import { BidiText } from './BidiText';
 import { CircuitWorkbench } from './CircuitWorkbench';
+import { Esp32MqttWorkbench } from './Esp32MqttWorkbench';
 import { FalajPblModuleView } from './FalajPblModuleView';
 import { HardwareBridgePanel } from './HardwareBridgePanel';
 import { HvacPblModuleView } from './HvacPblModuleView';
+import { RoboticsHBridgeWorkbench } from './RoboticsHBridgeWorkbench';
 import { SolarWiperPblModuleView } from './SolarWiperPblModuleView';
 import { WadiPblModuleView } from './WadiPblModuleView';
+import { WiringChallengePanel } from './WiringChallengePanel';
+import type { LabModuleId } from '../lib/diagnosticQuiz';
+import type { BilingualText, EncyclopediaRuleTag } from '../types';
 
 interface InteractiveLabViewProps {
   lang: Language;
   state: StudioState;
-  activeLabModule: 'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi';
-  onSelectLabModule: (
-    moduleId: 'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi',
-  ) => void;
+  activeLabModule: LabModuleId;
+  onSelectLabModule: (moduleId: LabModuleId) => void;
   onOpenReference: () => void;
   onOpenMentor: (ctx: MentorContext) => void;
   onSubmitPredict: (answers: Record<string, string>) => Promise<void>;
@@ -70,6 +73,14 @@ interface InteractiveLabViewProps {
   onResetLesson: () => Promise<void>;
   onToggleSecurityItem: (itemId: string) => Promise<void>;
   onGoToPortfolio: () => void;
+  strictPredictGate?: boolean;
+  onSafetyAlert?: (
+    ruleTag: EncyclopediaRuleTag,
+    labModule: string,
+    summary: BilingualText,
+  ) => void;
+  onWiringPassed?: (moduleId: string) => void;
+  onVerifyHardwareSilicon?: (moduleId: string) => void;
 }
 
 const PRIMM_ORDER: PrimmStage[] = [
@@ -123,6 +134,10 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
   onResetLesson,
   onToggleSecurityItem,
   onGoToPortfolio,
+  strictPredictGate = false,
+  onSafetyAlert,
+  onWiringPassed,
+  onVerifyHardwareSilicon,
 }) => {
   const [activeStage, setActiveStage] = useState<PrimmStage>(
     state.primm.predictSubmitted ? 'run' : 'predict',
@@ -321,6 +336,36 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
         <button
           type="button"
           role="tab"
+          aria-selected={activeLabModule === 'rover'}
+          onClick={() => onSelectLabModule('rover')}
+          className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+            activeLabModule === 'rover'
+              ? 'bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          {lang === 'ar'
+            ? 'المستوى 2 · روبوت تفادي العوائق (L298N 7.4V)'
+            : 'Level 2 · Rover & L298N Isolation (7.4V)'}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeLabModule === 'esp32_mqtt'}
+          onClick={() => onSelectLabModule('esp32_mqtt')}
+          className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+            activeLabModule === 'esp32_mqtt'
+              ? 'bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          {lang === 'ar'
+            ? 'المستوى 3 · عقدة ESP32 3.3V و MQTT'
+            : 'Level 3 · ESP32 3.3V MQTT Node'}
+        </button>
+        <button
+          type="button"
+          role="tab"
           aria-selected={activeLabModule === 'falaj'}
           onClick={() => onSelectLabModule('falaj')}
           className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
@@ -380,7 +425,27 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
         </button>
       </div>
 
-      {activeLabModule === 'falaj' ? (
+      {activeLabModule === 'rover' ? (
+        <RoboticsHBridgeWorkbench
+          lang={lang}
+          wiringPassed={(state.wiringChecksPassed ?? []).includes('rover')}
+          onWiringPassed={onWiringPassed}
+          onOpenReference={onOpenReference}
+          onOpenMentor={onOpenMentor}
+          onSafetyAlert={onSafetyAlert}
+          onVerifyHardwareSilicon={onVerifyHardwareSilicon}
+        />
+      ) : activeLabModule === 'esp32_mqtt' ? (
+        <Esp32MqttWorkbench
+          lang={lang}
+          wiringPassed={(state.wiringChecksPassed ?? []).includes('esp32_mqtt')}
+          onWiringPassed={onWiringPassed}
+          onOpenReference={onOpenReference}
+          onOpenMentor={onOpenMentor}
+          onSafetyAlert={onSafetyAlert}
+          onVerifyHardwareSilicon={onVerifyHardwareSilicon}
+        />
+      ) : activeLabModule === 'falaj' ? (
         <FalajPblModuleView
           lang={lang}
           onOpenReference={onOpenReference}
@@ -644,6 +709,14 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
                 >
                   {t(UI_STRINGS.lab.submitPredict, lang)}
                 </button>
+
+                {strictPredictGate && !state.primm.predictSubmitted && (
+                  <p className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg px-3 py-2">
+                    {lang === 'ar'
+                      ? 'وضع البوابة الصارمة مفعّل من قِبل المشرف: يتطلب 3/3 لفتح المحاكي.'
+                      : 'Strict Predict-Gate enabled by your supervisor: 3/3 correct answers required to unlock Run.'}
+                  </p>
+                )}
 
                 {state.primm.predictSubmitted && (
                   <button
@@ -1003,16 +1076,25 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
             </div>
           )}
 
-          {/* RUN WORKBENCH: Live Virtual Circuit & Serial Monitor */}
+          {/* RUN WORKBENCH: Optional Pre-Run Wiring Check + Live Virtual Circuit */}
           {activeStage === 'run' && (
-            <CircuitWorkbench
-              lang={lang}
-              onLightInteract={() => {
-                if (!state.primm.runCompleted) {
-                  void onMarkStage('run');
-                }
-              }}
-            />
+            <div className="space-y-4">
+              <WiringChallengePanel
+                lang={lang}
+                moduleId="lamp"
+                alreadyPassed={(state.wiringChecksPassed ?? []).includes('lamp')}
+                onPassed={onWiringPassed}
+                onSafetyAlert={onSafetyAlert}
+              />
+              <CircuitWorkbench
+                lang={lang}
+                onLightInteract={() => {
+                  if (!state.primm.runCompleted) {
+                    void onMarkStage('run');
+                  }
+                }}
+              />
+            </div>
           )}
 
           {/* INVESTIGATE WORKBENCH: Clickable Annotated Code Hotspots */}
@@ -1423,6 +1505,8 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
         platform="Arduino Uno R3"
         voltage="5V USB / TTL"
         code={activeStage === 'modify' ? codeDraft : STARTER_LAMP_CODE}
+        labModuleId="lamp"
+        onVerifyRealSilicon={onVerifyHardwareSilicon}
         wiringTable={[
           {
             componentPin: 'LDR Leg 1 / Leg 2 + 10kΩ',

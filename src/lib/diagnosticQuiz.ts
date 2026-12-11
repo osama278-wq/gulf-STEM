@@ -1,7 +1,14 @@
 import type { BilingualText } from '../types';
 
 export type TrackNumber = 1 | 2 | 3 | 4;
-export type LabModuleId = 'lamp' | 'falaj' | 'solar' | 'hvac' | 'wadi';
+export type LabModuleId =
+  | 'lamp'
+  | 'rover'
+  | 'esp32_mqtt'
+  | 'falaj'
+  | 'solar'
+  | 'hvac'
+  | 'wadi';
 
 export interface DiagnosticQuestion {
   id: string;
@@ -160,7 +167,7 @@ export function evaluateDiagnosticPlacement(
       score,
       total: DIAGNOSTIC_QUESTIONS.length,
       recommendedTrack: 2,
-      recommendedLabModule: 'solar',
+      recommendedLabModule: 'rover',
       headline: {
         en: 'Recommended Start: Track 2 — Robotics, Actuators & Python/ROS Control',
         ar: 'البداية الموصى بها: المسار 2 — الروبوتات والمشغلات والتحكم بـ Python و ROS',
@@ -178,7 +185,7 @@ export function evaluateDiagnosticPlacement(
       score,
       total: DIAGNOSTIC_QUESTIONS.length,
       recommendedTrack: 3,
-      recommendedLabModule: 'falaj',
+      recommendedLabModule: 'esp32_mqtt',
       headline: {
         en: 'Recommended Start: Track 3 — 3.3V ESP32, IoT & Android App Inventor',
         ar: 'البداية الموصى بها: المسار 3 — متحكم ESP32 3.3V وإنترنت الأشياء و MIT App Inventor',

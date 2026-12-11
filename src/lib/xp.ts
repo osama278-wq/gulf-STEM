@@ -29,6 +29,7 @@ export const XP_RULES = {
   notebookCap: 10,
   badge: 100,
   securityItem: 10,
+  hardwareVerified: 100,
 } as const;
 
 export interface XpSummary {
@@ -45,6 +46,7 @@ export function computeXp(state: StudioState): XpSummary {
   const notebooks = Math.min(state.notebooks.length, XP_RULES.notebookCap);
   const badges = state.badges.filter((b) => b.earned).length;
   const security = (state.securityChecklistIds ?? []).length;
+  const hardwareVerified = (state.verifiedHardwareModules ?? []).length;
 
   const breakdown = [
     {
@@ -60,6 +62,15 @@ export function computeXp(state: StudioState): XpSummary {
     { id: 'notebooks', label: { en: 'Lab notebooks', ar: 'دفاتر المختبر' }, xp: notebooks * XP_RULES.notebook },
     { id: 'badges', label: { en: 'Competence badges', ar: 'شارات الكفاءة' }, xp: badges * XP_RULES.badge },
     { id: 'security', label: { en: 'OWASP checklist', ar: 'قائمة OWASP' }, xp: security * XP_RULES.securityItem },
+    ...(hardwareVerified > 0
+      ? [
+          {
+            id: 'hardware',
+            label: { en: 'Verified on Real Silicon', ar: 'موثّق على العتاد الحقيقي' },
+            xp: hardwareVerified * XP_RULES.hardwareVerified,
+          },
+        ]
+      : []),
   ];
   const xp = breakdown.reduce((sum, b) => sum + b.xp, 0);
 

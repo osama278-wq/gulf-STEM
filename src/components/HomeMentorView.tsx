@@ -381,7 +381,9 @@ export const HomeMentorView: React.FC<HomeMentorViewProps> = ({
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {lang === 'ar' ? 'مشاريع الخليج' : 'Gulf Blueprints'}
               </p>
-              <p className="text-xl font-bold text-slate-900 dark:text-white">14</p>
+              <p className="text-xl font-bold text-slate-900 dark:text-white">
+                {GULF_PROJECTS.length}
+              </p>
             </div>
             <div>
               <p className="text-xs text-slate-500 dark:text-slate-400">

@@ -15,6 +15,8 @@ export function createInitialStudioState(): StudioState {
       predictSubmitted: false,
       predictAnswers: {},
       predictScore: 0,
+      predictAttempts: 0,
+      predictFailedAttempts: 0,
       runCompleted: false,
       investigateVisitedIds: [],
       investigateCompleted: false,
@@ -158,6 +160,16 @@ export function createInitialStudioState(): StudioState {
         level: 4,
         earned: false,
       },
+      {
+        id: 'verified_real_silicon',
+        title: { en: 'Verified on Real Silicon', ar: 'موثّق على العتاد الحقيقي' },
+        criteria: {
+          en: 'Stream live WebSerial telemetry from a physical Arduino Uno or ESP32 crossing real sensor thresholds.',
+          ar: 'بث قراءات WebSerial حية من لوحة Arduino Uno أو ESP32 فعلية تتجاوز عتبات المستشعر الحقيقية.',
+        },
+        level: 2,
+        earned: false,
+      },
     ],
     notebooks: [
       {
@@ -183,5 +195,9 @@ export function createInitialStudioState(): StudioState {
     ],
     bookmarkedProjectIds: ['proj-l4-solar-wiper', 'proj-l4-falaj-irrigation'],
     securityChecklistIds: ['owasp-1', 'owasp-4'],
+    safetyAlerts: [],
+    mentorTier3Count: 0,
+    verifiedHardwareModules: [],
+    wiringChecksPassed: [],
   };
 }

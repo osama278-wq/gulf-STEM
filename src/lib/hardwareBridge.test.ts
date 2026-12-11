@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   buildDownloadableIno,
+  buildStk500LoadAddressFrame,
+  buildStk500ProgPageFrame,
   detectBoardProfile,
+  getFlashPreflightChecks,
+  parseIntelHex,
   sanitizeSketchFilename,
   validateMentorRequest,
 } from './hardwareBridge.ts';
@@ -90,4 +94,28 @@ test('validateMentorRequest enforces language, tier bounds, input presence, and 
     previousDiagnosis: 'delay(5000) blocks digitalRead polling for 5 seconds.',
   });
   assert.equal(validTier2.ok, true);
+});
+
+test('parseIntelHex and STK500v1 frame builders validate checksums and pad flash pages', () => {
+  // Valid 4-byte Intel HEX record at 0x0000 + EOF (sum = 0xD8, two's complement = 0x28)
+  const validHex = ':040000000C94340028\n:00000001FF';
+  const parsed = parseIntelHex(validHex, 128);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.pageCount, 1);
+  assert.equal(parsed.bytes.length, 128);
+  assert.equal(parsed.bytes[0], 0x0c);
+  assert.equal(parsed.bytes[3], 0x00);
+
+  // Bad checksum rejected
+  const badHex = ':040000000C943400FF\n:00000001FF';
+  assert.equal(parseIntelHex(badHex).ok, false);
+
+  const loadAddr = buildStk500LoadAddressFrame(128);
+  assert.deepEqual(Array.from(loadAddr), [0x55, 0x40, 0x00, 0x20]);
+
+  const prog = buildStk500ProgPageFrame(new Uint8Array([0x01, 0x02]));
+  assert.deepEqual(Array.from(prog), [0x64, 0x00, 0x02, 0x46, 0x01, 0x02, 0x20]);
+
+  assert.equal(getFlashPreflightChecks('esp32').length, 3);
+  assert.equal(getFlashPreflightChecks('arduino_uno').length, 3);
 });

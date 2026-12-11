@@ -23,6 +23,7 @@ import type {
   MentorTier3Response,
 } from '../types';
 import { t } from '../lib/i18n';
+import { readAuthSession } from '../lib/studioClient';
 import { BidiText } from './BidiText';
 import { ErrorTranslatorPanel } from './ErrorTranslatorPanel';
 
@@ -76,9 +77,12 @@ export const AiMentorDrawer: React.FC<AiMentorDrawerProps> = ({
     setLoadingTier(tier);
 
     try {
+      const authToken = readAuthSession()?.token;
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
       const res = await fetch('/api/mentor', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           lang,
           tier,
