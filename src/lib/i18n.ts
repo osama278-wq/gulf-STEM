@@ -15,6 +15,7 @@ export const UI_STRINGS = {
   },
   nav: {
     home: { en: 'Home & Mentor', ar: 'الرئيسية وعن المدرب' },
+    studio: { en: 'Curriculum Studio', ar: 'استوديو المناهج' },
     tracks: { en: 'Learning Tracks', ar: 'المسارات التعليمية' },
     lab: { en: 'PRIMM Lab', ar: 'المختبر التفاعلي' },
     projects: { en: 'Gulf Projects', ar: 'مشاريع الخليج' },
