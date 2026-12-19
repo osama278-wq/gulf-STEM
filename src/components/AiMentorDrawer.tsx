@@ -32,6 +32,7 @@ interface AiMentorDrawerProps {
   open: boolean;
   context: MentorContext | null;
   onClose: () => void;
+  onTier3Opened?: () => void;
 }
 
 export const AiMentorDrawer: React.FC<AiMentorDrawerProps> = ({
@@ -39,6 +40,7 @@ export const AiMentorDrawer: React.FC<AiMentorDrawerProps> = ({
   open,
   context,
   onClose,
+  onTier3Opened,
 }) => {
   const [symptom, setSymptom] = useState('');
   const [code, setCode] = useState('');
@@ -130,6 +132,7 @@ export const AiMentorDrawer: React.FC<AiMentorDrawerProps> = ({
         setTier3(null);
       } else if (data.tier === 3) {
         setTier3(data);
+        onTier3Opened?.();
       }
     } catch {
       setErrorMsg(

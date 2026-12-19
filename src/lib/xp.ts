@@ -48,6 +48,16 @@ export function computeXp(state: StudioState): XpSummary {
   const security = (state.securityChecklistIds ?? []).length;
   const hardwareVerified = (state.verifiedHardwareModules ?? []).length;
 
+  const trackPrimmXp = (['rover', 'esp32'] as const).reduce((sum, key) => {
+    const rec = state.trackPrimm?.[key];
+    if (!rec) return sum;
+    return (
+      sum +
+      (rec.predictSubmitted ? 40 + rec.predictScore * 10 : 0) +
+      (rec.modifyPassed && !rec.modifyUsedSolutionShortcut ? 80 : 0)
+    );
+  }, 0);
+
   const breakdown = [
     {
       id: 'primm',
@@ -56,8 +66,9 @@ export function computeXp(state: StudioState): XpSummary {
         (p.predictSubmitted ? XP_RULES.predict + p.predictScore * XP_RULES.predictPerCorrect : 0) +
         (p.runCompleted ? XP_RULES.run : 0) +
         (p.investigateCompleted ? XP_RULES.investigate : 0) +
-        (p.modifyPassed ? XP_RULES.modify : 0) +
-        (p.makeCompleted ? XP_RULES.make : 0),
+        (p.modifyPassed && !p.modifyUsedSolutionShortcut ? XP_RULES.modify : 0) +
+        (p.makeCompleted ? XP_RULES.make : 0) +
+        trackPrimmXp,
     },
     { id: 'notebooks', label: { en: 'Lab notebooks', ar: 'دفاتر المختبر' }, xp: notebooks * XP_RULES.notebook },
     { id: 'badges', label: { en: 'Competence badges', ar: 'شارات الكفاءة' }, xp: badges * XP_RULES.badge },

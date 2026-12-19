@@ -8,6 +8,7 @@ import {
   Lock,
   Printer,
   RefreshCw,
+  RotateCcw,
   ShieldAlert,
   Sliders,
   Sparkles,
@@ -19,6 +20,7 @@ import { buildCohortGradebookCsv, buildCohortGradebookHtml } from '../lib/gradeb
 import { t } from '../lib/i18n';
 import {
   fetchSupervisorCohort,
+  resetCohortStudent,
   submitTeacherNotebookReview,
   updateSupervisorSettings,
   type SupervisorCohortPayload,
@@ -90,6 +92,9 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
   });
   const [savingReview, setSavingReview] = useState(false);
   const [reviewMessage, setReviewMessage] = useState('');
+  const [confirmResetUserId, setConfirmResetUserId] = useState<string | null>(null);
+  const [resettingUserId, setResettingUserId] = useState<string | null>(null);
+  const [resetNotice, setResetNotice] = useState('');
 
   const refresh = useCallback(async () => {
     const res = await fetchSupervisorCohort();
@@ -175,6 +180,28 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
       setReviewTarget(null);
     } finally {
       setSavingReview(false);
+    }
+  };
+
+  const handleResetStudent = async (student: CohortStudentSummary) => {
+    setResettingUserId(student.userId);
+    setResetNotice('');
+    try {
+      const res = await resetCohortStudent(student.userId);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setConfirmResetUserId(null);
+      await refresh();
+      setResetNotice(
+        lang === 'ar'
+          ? `تمت إعادة ضبط تقدم الطالب ${student.displayName} بنجاح.`
+          : `Reset progress for ${student.displayName}.`,
+      );
+      window.setTimeout(() => setResetNotice(''), 4000);
+    } finally {
+      setResettingUserId(null);
     }
   };
 
@@ -414,6 +441,15 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
           </button>
         </div>
 
+        {resetNotice && (
+          <div
+            role="status"
+            className="mx-5 mt-4 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-2 text-xs font-medium text-emerald-900 dark:text-emerald-200"
+          >
+            {resetNotice}
+          </div>
+        )}
+
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">
             {lang === 'ar' ? 'جارٍ تحميل بيانات الشعبة...' : 'Loading cohort matrix...'}
@@ -436,6 +472,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                   <th className="py-3 px-3 text-start font-semibold">{lang === 'ar' ? 'تصعيد T3' : 'Mentor T3'}</th>
                   <th className="py-3 px-3 text-start font-semibold">{lang === 'ar' ? 'XP / العتاد' : 'XP / Silicon'}</th>
                   <th className="py-3 px-4 text-start font-semibold">{lang === 'ar' ? 'دفاتر المختبر' : 'Lab Notebooks'}</th>
+                  <th className="py-3 px-4 text-start font-semibold">{lang === 'ar' ? 'إجراءات' : 'Actions'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -543,6 +580,36 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                             </button>
                           ))}
                         </div>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      {confirmResetUserId === st.userId ? (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={resettingUserId === st.userId}
+                            onClick={() => void handleResetStudent(st)}
+                            className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold disabled:opacity-60"
+                          >
+                            {lang === 'ar' ? 'تأكيد' : 'Confirm'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmResetUserId(null)}
+                            className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300"
+                          >
+                            {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmResetUserId(st.userId)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:border-rose-500 text-slate-700 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-300 text-xs font-semibold transition-colors"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{lang === 'ar' ? 'إعادة ضبط الطالب' : 'Reset Student'}</span>
+                        </button>
                       )}
                     </td>
                   </tr>

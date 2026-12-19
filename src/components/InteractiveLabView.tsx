@@ -46,8 +46,16 @@ import { RoboticsHBridgeWorkbench } from './RoboticsHBridgeWorkbench';
 import { SolarWiperPblModuleView } from './SolarWiperPblModuleView';
 import { WadiPblModuleView } from './WadiPblModuleView';
 import { WiringChallengePanel } from './WiringChallengePanel';
+import { useNotebookDraft } from '../lib/useNotebookDraft';
 import type { LabModuleId } from '../lib/diagnosticQuiz';
 import type { BilingualText, EncyclopediaRuleTag } from '../types';
+
+const DEFAULT_L1_RUBRIC: Record<string, 1 | 2 | 3 | 4> = {
+  circuit: 3,
+  code: 3,
+  testing: 3,
+  reflection: 3,
+};
 
 interface InteractiveLabViewProps {
   lang: Language;
@@ -61,7 +69,16 @@ interface InteractiveLabViewProps {
     stage: 'run' | 'investigate',
     opts?: { hotspotId?: string; complete?: boolean },
   ) => Promise<void>;
-  onVerifyModify: (code: string) => Promise<ModifyValidationResult | null>;
+  onVerifyModify: (
+    code: string,
+    usedSolutionShortcut?: boolean,
+  ) => Promise<ModifyValidationResult | null>;
+  onTrackPrimmStage: (payload: {
+    track: 'rover' | 'esp32';
+    stage: 'predict' | 'modify' | 'make';
+    score?: number;
+    usedSolutionShortcut?: boolean;
+  }) => Promise<void>;
   onSaveNotebook: (payload: {
     lessonId: string;
     title: string;
@@ -130,6 +147,7 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
   onSubmitPredict,
   onMarkStage,
   onVerifyModify,
+  onTrackPrimmStage,
   onSaveNotebook,
   onResetLesson,
   onToggleSecurityItem,
@@ -170,18 +188,33 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
     validateModifiedLampCode(state.primm.modifyCode || MODIFY_STARTER_CODE),
   );
   const [verifyingCode, setVerifyingCode] = useState(false);
+  const [usedSolutionShortcut, setUsedSolutionShortcut] = useState<boolean>(
+    Boolean(state.primm.modifyUsedSolutionShortcut),
+  );
+  const [localFailedAttempts, setLocalFailedAttempts] = useState<number>(0);
 
-  // Make (Notebook + Rubric) state
-  const [nbTitle, setNbTitle] = useState('');
-  const [nbHypothesis, setNbHypothesis] = useState('');
-  const [nbObservations, setNbObservations] = useState('');
-  const [nbReflection, setNbReflection] = useState('');
-  const [rubricScores, setRubricScores] = useState<Record<string, 1 | 2 | 3 | 4>>({
-    circuit: 3,
-    code: 3,
-    testing: 3,
-    reflection: 3,
-  });
+  const failedModifyAttempts = Math.max(
+    localFailedAttempts,
+    state.primm.modifyFailedAttempts ?? 0,
+  );
+  const mentorTier3Unlocked = (state.mentorTier3Count ?? 0) > 0;
+  const solutionPatternUnlocked = failedModifyAttempts >= 2 || mentorTier3Unlocked;
+
+  // Make (Notebook + Rubric) state with debounced localStorage autosave
+  const {
+    title: nbTitle,
+    setTitle: setNbTitle,
+    hypothesis: nbHypothesis,
+    setHypothesis: setNbHypothesis,
+    observations: nbObservations,
+    setObservations: setNbObservations,
+    reflection: nbReflection,
+    setReflection: setNbReflection,
+    rubricScores,
+    setRubricScores,
+    savedAtTime: draftSavedAtTime,
+    clearDraft,
+  } = useNotebookDraft('L1-02', DEFAULT_L1_RUBRIC);
   const [nbError, setNbError] = useState('');
   const [nbSavedNotice, setNbSavedNotice] = useState(false);
   const [savingNotebook, setSavingNotebook] = useState(false);
@@ -244,9 +277,12 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
   const handleRunVerifyCode = async () => {
     setVerifyingCode(true);
     try {
-      const result = await onVerifyModify(codeDraft);
+      const result = await onVerifyModify(codeDraft, usedSolutionShortcut);
       if (result) {
         setModifyResult(result);
+        if (!result.passed) {
+          setLocalFailedAttempts((n) => n + 1);
+        }
       }
     } finally {
       setVerifyingCode(false);
@@ -289,10 +325,7 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
       });
       if (ok) {
         setNbSavedNotice(true);
-        setNbTitle('');
-        setNbHypothesis('');
-        setNbObservations('');
-        setNbReflection('');
+        clearDraft();
       }
     } finally {
       setSavingNotebook(false);
@@ -304,6 +337,9 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
     setPredictDraft({});
     setCodeDraft(MODIFY_STARTER_CODE);
     setModifyResult(validateModifiedLampCode(MODIFY_STARTER_CODE));
+    setUsedSolutionShortcut(false);
+    setLocalFailedAttempts(0);
+    clearDraft();
     setActiveStage('predict');
     setNbSavedNotice(false);
   };
@@ -429,6 +465,13 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
         <RoboticsHBridgeWorkbench
           lang={lang}
           wiringPassed={(state.wiringChecksPassed ?? []).includes('rover')}
+          primmRecord={state.trackPrimm?.rover}
+          mentorTier3Unlocked={mentorTier3Unlocked}
+          onTrackPrimmStage={(stage, opts) =>
+            onTrackPrimmStage({ track: 'rover', stage, ...opts })
+          }
+          onSaveNotebook={onSaveNotebook}
+          onGoToPortfolio={onGoToPortfolio}
           onWiringPassed={onWiringPassed}
           onOpenReference={onOpenReference}
           onOpenMentor={onOpenMentor}
@@ -439,6 +482,13 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
         <Esp32MqttWorkbench
           lang={lang}
           wiringPassed={(state.wiringChecksPassed ?? []).includes('esp32_mqtt')}
+          primmRecord={state.trackPrimm?.esp32}
+          mentorTier3Unlocked={mentorTier3Unlocked}
+          onTrackPrimmStage={(stage, opts) =>
+            onTrackPrimmStage({ track: 'esp32', stage, ...opts })
+          }
+          onSaveNotebook={onSaveNotebook}
+          onGoToPortfolio={onGoToPortfolio}
           onWiringPassed={onWiringPassed}
           onOpenReference={onOpenReference}
           onOpenMentor={onOpenMentor}
@@ -448,6 +498,7 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
       ) : activeLabModule === 'falaj' ? (
         <FalajPblModuleView
           lang={lang}
+          mentorTier3Unlocked={mentorTier3Unlocked}
           onOpenReference={onOpenReference}
           onOpenMentor={onOpenMentor}
           onSaveNotebook={onSaveNotebook}
@@ -908,6 +959,24 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
                 </p>
               </div>
 
+              {(usedSolutionShortcut || state.primm.modifyUsedSolutionShortcut) && (
+                <div
+                  role="status"
+                  className="rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/35 p-3 text-xs text-amber-950 dark:text-amber-200 leading-relaxed space-y-1"
+                >
+                  <p className="font-bold">
+                    {lang === 'ar'
+                      ? 'وضع المعاينة المرجعية (0 XP · بدون شارة)'
+                      : 'Reference Solution Mode (0 XP · No Badge)'}
+                  </p>
+                  <p>
+                    {lang === 'ar'
+                      ? 'يمكنك تشغيل الشيفرة ومعاينتها والانتقال للتوثيق، لكن لا تُمنح نقاط XP ولا تُفتح شارة تشخيص Serial. أعد ضبط الشيفرة وحل التحدي بنفسك لاكتساب النقاط والشارة.'
+                      : 'You can run and inspect the passing code, but 0 Modify XP is awarded and the Serial Telemetry Diagnostician badge stays locked. Click Reset Code and solve it yourself to earn credit.'}
+                  </p>
+                </div>
+              )}
+
               {/* Automated Verification Checklist */}
               <div className="space-y-2.5 border-t border-slate-200 dark:border-slate-800 pt-4">
                 <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
@@ -1182,17 +1251,41 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setCodeDraft(MODIFY_STARTER_CODE)}
+                      onClick={() => {
+                        setCodeDraft(MODIFY_STARTER_CODE);
+                        setUsedSolutionShortcut(false);
+                      }}
                       className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
                     >
                       {t(UI_STRINGS.lab.resetStarter, lang)}
                     </button>
                     <button
                       type="button"
-                      onClick={() => setCodeDraft(REFERENCE_SOLUTION_CODE)}
-                      className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 transition-colors"
+                      disabled={!solutionPatternUnlocked}
+                      title={
+                        solutionPatternUnlocked
+                          ? lang === 'ar'
+                            ? 'إدراج الحل للمعاينة فقط (0 XP وبدون شارة)'
+                            : 'Insert reference solution for inspection only (0 XP, no badge)'
+                          : lang === 'ar'
+                          ? 'يُفتح بعد محاولتَي تحقق أو بعد طلب تلميح المستوى 3 من المرشد الذكي'
+                          : 'Unlocks after 2 verification attempts or Tier 3 AI Mentor hint'
+                      }
+                      onClick={() => {
+                        if (!solutionPatternUnlocked) return;
+                        setCodeDraft(REFERENCE_SOLUTION_CODE);
+                        setUsedSolutionShortcut(true);
+                      }}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded transition-colors ${
+                        solutionPatternUnlocked
+                          ? 'bg-slate-800 hover:bg-slate-700 text-amber-300'
+                          : 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'
+                      }`}
                     >
-                      {t(UI_STRINGS.lab.applyHint, lang)}
+                      {!solutionPatternUnlocked && (
+                        <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{t(UI_STRINGS.lab.applyHint, lang)}</span>
                     </button>
                     <button
                       type="button"
@@ -1205,6 +1298,15 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
                     </button>
                   </div>
                 </div>
+                {!solutionPatternUnlocked && (
+                  <div className="px-4 py-1.5 bg-slate-900/90 border-b border-slate-800 text-[11px] text-slate-400 flex items-center justify-between gap-2">
+                    <span>
+                      {lang === 'ar'
+                        ? `نمط الحل المرجعي يُفتح بعد محاولتَي تحقق (${failedModifyAttempts}/2) أو تلميح المستوى 3 من م. أسامة (0 XP عند استخدامه).`
+                        : `Insert Solution Pattern unlocks after 2 verification attempts (${failedModifyAttempts}/2) or Tier 3 AI Mentor hint (awards 0 XP).`}
+                    </span>
+                  </div>
+                )}
 
                 <label htmlFor="cpp-code-editor" className="sr-only">
                   Arduino C++ Code Editor
@@ -1389,7 +1491,23 @@ export const InteractiveLabView: React.FC<InteractiveLabViewProps> = ({
                 </div>
               )}
 
-              <div className="flex justify-end pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  {draftSavedAtTime ? (
+                    <span role="status" className="inline-flex items-center gap-1.5">
+                      <span>{lang === 'ar' ? 'تم حفظ المسودة الساعة' : 'Draft saved at'}</span>
+                      <span dir="ltr" className="font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-400">
+                        {draftSavedAtTime}
+                      </span>
+                    </span>
+                  ) : (
+                    <span>
+                      {lang === 'ar'
+                        ? 'تُحفظ المسودة تلقائياً أثناء الكتابة'
+                        : 'Draft autosaves as you type'}
+                    </span>
+                  )}
+                </div>
                 <button
                   type="submit"
                   disabled={savingNotebook}

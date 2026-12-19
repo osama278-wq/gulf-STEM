@@ -14,10 +14,12 @@ import { createInitialStudioState } from './data/seedState';
 import type { LabModuleId, TrackNumber } from './lib/diagnosticQuiz';
 import { t, UI_STRINGS } from './lib/i18n';
 import {
+  createFreshGuestState,
   hasUnsyncedGuestProgress,
   loadStudioState,
   performOp,
   readGuestBackupState,
+  resetGuestState,
   syncGuestProgressToAccount,
   writeAuthSession,
   type StudioMode,
@@ -28,10 +30,12 @@ import {
   applyMarkWiringPassed,
   applyModify,
   applyPredict,
+  applyRecordMentorEscalation,
   applyRecordSafetyAlert,
   applyStage,
   applyToggleBookmark,
   applyToggleSecurity,
+  applyTrackPrimmStage,
   applyVerifyHardwareSilicon,
   type ReducerResult,
 } from './lib/studioReducer';
@@ -58,14 +62,15 @@ export default function App() {
   const [mentorContext, setMentorContext] = useState<MentorContext | null>(null);
 
   const [studioState, setStudioState] = useState<StudioState>(() =>
-    createInitialStudioState(),
+    createFreshGuestState(),
   );
-  const [mode, setMode] = useState<StudioMode>('server');
+  const [mode, setMode] = useState<StudioMode>('guest');
   const [session, setSession] = useState<AuthSession | null>(null);
   const [cohortSettings, setCohortSettings] = useState<CohortSettings | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [syncingGuest, setSyncingGuest] = useState(false);
   const [guestSyncNotice, setGuestSyncNotice] = useState('');
+  const [confirmGuestReset, setConfirmGuestReset] = useState(false);
   const [loading, setLoading] = useState(true);
   const stateRef = useRef(studioState);
   stateRef.current = studioState;
@@ -133,10 +138,35 @@ export default function App() {
 
   const handleVerifyModify = async (
     code: string,
+    usedSolutionShortcut = false,
   ): Promise<ModifyValidationResult | null> => {
-    const out = await run({ url: '/api/primm/modify', body: { code } }, (s) => applyModify(s, code));
+    const out = await run(
+      { url: '/api/primm/modify', body: { code, usedSolutionShortcut } },
+      (s) => applyModify(s, code, { usedSolutionShortcut }),
+    );
     return out.ok ? out.validation : null;
   };
+
+  const handleTrackPrimmStage = useCallback(
+    async (payload: {
+      track: 'rover' | 'esp32';
+      stage: 'predict' | 'modify' | 'make';
+      score?: number;
+      usedSolutionShortcut?: boolean;
+    }) => {
+      await run({ url: '/api/primm/track', body: payload }, (s) =>
+        applyTrackPrimmStage(s, payload),
+      );
+    },
+    [run],
+  );
+
+  const handleMentorTier3Opened = useCallback(() => {
+    setStudioState((prev) => {
+      const res = applyRecordMentorEscalation(prev, 3);
+      return res.ok ? res.state : prev;
+    });
+  }, []);
 
   const handleSaveNotebook = async (payload: {
     lessonId: string;
@@ -171,7 +201,24 @@ export default function App() {
   };
 
   const handleResetLesson = async () => {
+    if (!session) {
+      const fresh = resetGuestState();
+      setStudioState(fresh);
+      return;
+    }
     await run({ url: '/api/reset' }, () => ({ ok: true, state: createInitialStudioState() }));
+  };
+
+  const handleResetGuestProgress = () => {
+    const fresh = resetGuestState();
+    setStudioState(fresh);
+    setConfirmGuestReset(false);
+    setGuestSyncNotice(
+      lang === 'ar'
+        ? 'تمت إعادة ضبط تقدم وضع الضيف في هذا المتصفح.'
+        : 'Guest demo progress has been reset in this browser.',
+    );
+    window.setTimeout(() => setGuestSyncNotice(''), 3500);
   };
 
   const handleRecordSafetyAlert = useCallback(
@@ -226,6 +273,9 @@ export default function App() {
     writeAuthSession(null);
     setSession(null);
     setCohortSettings(null);
+    setMode('guest');
+    const localGuest = readGuestBackupState() ?? createFreshGuestState();
+    setStudioState(localGuest);
     if (activeNav === 'supervisor') setActiveNav('home');
     setAuthModalOpen(false);
   };
@@ -277,14 +327,58 @@ export default function App() {
         </div>
       )}
 
-      {mode === 'guest' && !loading && (
+      {!session && !loading && (
         <div
           role="status"
-          className="bg-amber-50/90 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-xs px-4 py-2 text-center"
+          className="bg-slate-100 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs px-4 py-2"
         >
-          {lang === 'ar'
-            ? 'وضع الضيف: الخادم غير متاح، ويُحفظ تقدّمك في هذا المتصفح فقط.'
-            : 'Guest mode: the lab server is unreachable — your progress is saved in this browser only.'}
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="font-semibold text-slate-900 dark:text-white">
+                {lang === 'ar' ? 'وضع الضيف المعزول' : 'Guest Mode'}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {lang === 'ar'
+                  ? 'يُحفظ تقدمك في هذا المتصفح فقط ولا يؤثر على حسابات الآخرين.'
+                  : 'Progress is isolated to this browser. Sign in with a class code to sync.'}
+              </span>
+            </span>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {confirmGuestReset ? (
+                <>
+                  <span className="text-amber-800 dark:text-amber-300 font-medium">
+                    {lang === 'ar' ? 'تأكيد إعادة الضبط؟' : 'Reset all guest progress?'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleResetGuestProgress}
+                    className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold whitespace-nowrap"
+                  >
+                    {lang === 'ar' ? 'نعم، أعد الضبط' : 'Confirm Reset'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmGuestReset(false)}
+                    className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-800 font-medium whitespace-nowrap"
+                  >
+                    {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmGuestReset(true)}
+                  className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:border-amber-500 text-slate-700 dark:text-slate-200 font-semibold whitespace-nowrap transition-colors"
+                >
+                  {lang === 'ar'
+                    ? 'وضع الضيف · إعادة ضبط التقدم التجريبي'
+                    : 'Guest Mode · Reset Demo Progress'}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
@@ -321,6 +415,7 @@ export default function App() {
                   setActiveNav('lab');
                 }}
                 onNavigate={setActiveNav}
+                isSupervisor={session?.role === 'teacher'}
               />
             )}
 
@@ -335,6 +430,7 @@ export default function App() {
                 onSubmitPredict={handleSubmitPredict}
                 onMarkStage={handleMarkStage}
                 onVerifyModify={handleVerifyModify}
+                onTrackPrimmStage={handleTrackPrimmStage}
                 onSaveNotebook={handleSaveNotebook}
                 onResetLesson={handleResetLesson}
                 onToggleSecurityItem={handleToggleSecurityItem}
@@ -443,6 +539,7 @@ export default function App() {
         open={Boolean(mentorContext)}
         context={mentorContext}
         onClose={() => setMentorContext(null)}
+        onTier3Opened={handleMentorTier3Opened}
       />
 
       <ClassroomAuthModal

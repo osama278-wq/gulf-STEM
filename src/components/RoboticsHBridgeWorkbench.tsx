@@ -1,21 +1,35 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  BookOpen,
   Cpu,
   Gauge,
   ShieldAlert,
-  Sparkles,
 } from 'lucide-react';
+import {
+  ROVER_HOTSPOTS,
+  ROVER_INVESTIGATE_SKETCH,
+  ROVER_MODIFY_SOLUTION_CODE,
+  ROVER_MODIFY_STARTER_CODE,
+  ROVER_PREDICT_QUESTIONS,
+  ROVER_RUBRIC,
+  validateRoverModifyCode,
+} from '../data/track23PrimmData';
 import {
   EMERGENCY_BRAKE_DISTANCE_CM,
   simulateRoboticsHBridge,
   TRACK2_ROVER_SKETCH,
 } from '../lib/roboticsHBridgeSim';
 import { t } from '../lib/i18n';
-import type { BilingualText, EncyclopediaRuleTag, Language, MentorContext } from '../types';
+import type {
+  BilingualText,
+  EncyclopediaRuleTag,
+  Language,
+  MentorContext,
+  ModulePrimmRecord,
+} from '../types';
 import { BidiText } from './BidiText';
 import { HardwareBridgePanel } from './HardwareBridgePanel';
+import { TrackPrimmShell } from './TrackPrimmShell';
 import { WiringChallengePanel } from './WiringChallengePanel';
 
 interface RoboticsHBridgeWorkbenchProps {
@@ -30,6 +44,21 @@ interface RoboticsHBridgeWorkbenchProps {
     summary: BilingualText,
   ) => void;
   onVerifyHardwareSilicon?: (moduleId: string) => void;
+  primmRecord?: ModulePrimmRecord;
+  mentorTier3Unlocked?: boolean;
+  onTrackPrimmStage?: (
+    stage: 'predict' | 'modify' | 'make',
+    opts?: { score?: number; usedSolutionShortcut?: boolean },
+  ) => Promise<void>;
+  onSaveNotebook?: (payload: {
+    lessonId: string;
+    title: string;
+    hypothesis: string;
+    observations: string;
+    reflection: string;
+    rubricScores: Record<string, 1 | 2 | 3 | 4>;
+  }) => Promise<boolean>;
+  onGoToPortfolio?: () => void;
 }
 
 export const RoboticsHBridgeWorkbench: React.FC<RoboticsHBridgeWorkbenchProps> = ({
@@ -40,6 +69,11 @@ export const RoboticsHBridgeWorkbench: React.FC<RoboticsHBridgeWorkbenchProps> =
   onOpenMentor,
   onSafetyAlert,
   onVerifyHardwareSilicon,
+  primmRecord,
+  mentorTier3Unlocked = false,
+  onTrackPrimmStage,
+  onSaveNotebook,
+  onGoToPortfolio,
 }) => {
   const [batteryVoltageV, setBatteryVoltageV] = useState(7.4);
   const [pwmDuty, setPwmDuty] = useState(185);
@@ -107,70 +141,8 @@ export const RoboticsHBridgeWorkbench: React.FC<RoboticsHBridgeWorkbenchProps> =
   const radarTipX = 565 + Math.sin(servoRad) * 48;
   const radarTipY = 74 - Math.cos(servoRad) * 48;
 
-  return (
+  const runWorkbench = (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-bold text-teal-700 dark:text-teal-400">
-              {lang === 'ar' ? 'المسار 2 · محاكي الروبوتات' : 'Track 2 · Robotics Virtual Simulator'}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span dir="ltr" className="font-mono">
-              Arduino Uno 5V + L298N (~2.0V Drop) + 7.4V 2S LiPo + HC-SR04 + SG90
-            </span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-            {lang === 'ar'
-              ? 'روبوت تفادي العوائق وعزل طاقة جسر L298N'
-              : 'Obstacle-Avoiding Rover & L298N Motor Isolation Lab'}
-          </h1>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() =>
-              onOpenMentor({
-                id: 'track2-l298n-rover',
-                title: {
-                  en: 'Obstacle-Avoiding Rover & L298N Motor Isolation Lab',
-                  ar: 'روبوت تفادي العوائق وعزل طاقة جسر L298N',
-                },
-                platform: 'Arduino Uno R3 + L298N',
-                voltage: '5V Logic + 7.4V 2S LiPo Isolated',
-                wiringSummary:
-                  'L298N +12V <- 7.4V LiPo; L298N GND <-> Uno GND; ENA/ENB -> ~D5/~D9; HC-SR04 D7/D8; SG90 -> D3 (isolated 5V).',
-                defaultCode: TRACK2_ROVER_SKETCH,
-                quickSymptoms: [
-                  {
-                    en: 'Arduino Uno resets whenever both L298N DC motors spin up',
-                    ar: 'يعيد Arduino Uno التشغيل كلما بدأ محركا L298N بالدوران',
-                  },
-                  {
-                    en: 'Motors buzz faintly and refuse to turn on a 6V battery with L298N',
-                    ar: 'تصدر المحركات أزيزاً ولا تدور مع بطارية 6V عبر L298N',
-                  },
-                ],
-              })
-            }
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:text-slate-950 text-white text-xs sm:text-sm font-semibold"
-          >
-            <Sparkles className="w-4 h-4" aria-hidden="true" />
-            <span>{lang === 'ar' ? 'اسأل م. أسامة' : 'Ask Eng. Osama'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenReference}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-medium"
-          >
-            <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-            <span>{lang === 'ar' ? 'الموسوعة السريعة' : 'Quick Reference'}</span>
-          </button>
-        </div>
-      </div>
-
       {/* Optional Pre-Run Interactive Breadboard Wiring Check */}
       <WiringChallengePanel
         lang={lang}
@@ -474,18 +446,110 @@ export const RoboticsHBridgeWorkbench: React.FC<RoboticsHBridgeWorkbenchProps> =
           </div>
         </section>
       </div>
-
-      {/* Hardware Bridge Panel for Track 2 */}
-      <HardwareBridgePanel
-        lang={lang}
-        projectId="track2-l298n-rover"
-        titleEn="Track 2 Obstacle-Avoiding Rover (L298N)"
-        platform="Arduino Uno R3"
-        voltage="5V Logic + 7.4V Isolated"
-        code={TRACK2_ROVER_SKETCH}
-        labModuleId="rover"
-        onVerifyRealSilicon={onVerifyHardwareSilicon}
-      />
     </div>
+  );
+
+  return (
+    <TrackPrimmShell
+      lang={lang}
+      lessonId="L2-01"
+      trackCode={{
+        en: 'Track 2 · Robotics PRIMM Lab',
+        ar: 'المسار 2 · مختبر PRIMM للروبوتات',
+      }}
+      hardwareLine="Arduino Uno 5V + L298N (~2.0V Drop) + 7.4V 2S LiPo + HC-SR04 + SG90"
+      title={{
+        en: 'Obstacle-Avoiding Rover & L298N Motor Isolation Lab',
+        ar: 'روبوت تفادي العوائق وعزل طاقة جسر L298N',
+      }}
+      badgeName={{
+        en: 'Servo & Sensor Integrator',
+        ar: 'مكامل السيرفو والمجسات',
+      }}
+      sketchFilename="l298n_desert_rover.ino"
+      modifyFilename="rover_safe_speed.ino"
+      predictQuestions={ROVER_PREDICT_QUESTIONS}
+      investigateSketch={ROVER_INVESTIGATE_SKETCH}
+      hotspots={ROVER_HOTSPOTS}
+      modifyTitle={{
+        en: 'C++ Challenge: Desert Rover Brake & Timeout Safety',
+        ar: 'تحدي C++: معايرة فرملة الروبوت ومهلة الموجات فوق الصوتية',
+      }}
+      modifyBody={{
+        en: 'Raise BRAKE_LIMIT_CM to 25–40 cm, bound CRUISE_PWM (140–210) with constrain(), add a non-blocking pulseIn() timeout (15000–35000 µs), and print "MODE=" telemetry.',
+        ar: 'ارفع BRAKE_LIMIT_CM إلى 25–40 سم، وقيّد CRUISE_PWM (140–210) عبر constrain()، وأضف مهلة pulseIn() (15000–35000 µs)، واطبع وسم "MODE=".',
+      }}
+      modifyStarterCode={ROVER_MODIFY_STARTER_CODE}
+      modifySolutionCode={ROVER_MODIFY_SOLUTION_CODE}
+      validateModify={validateRoverModifyCode}
+      rubric={ROVER_RUBRIC}
+      notebookPlaceholders={{
+        title: {
+          en: 'e.g., Isolated 7.4V L298N Rover & Ultrasonic Braking Verification',
+          ar: 'مثال: التحقق من عزل بطارية 7.4V وفرملة الروبوت بالموجات فوق الصوتية',
+        },
+        hypothesis: {
+          en: 'Predict how L298N ~2.0V drop and Gulf 42°C sound speed affect motor torque and braking margin...',
+          ar: 'توقّع كيف يؤثر هبوط ~2.0V في L298N وحرارة الخليج 42°C على عزم المحركات ومسافة الفرملة...',
+        },
+        observations: {
+          en: 'Record V_mot, RPM, echo µs, and FAULT_UNO_BROWNOUT behavior across normal and fault states...',
+          ar: 'سجّل V_mot و RPM وزمن الصدى وسلوك FAULT_UNO_BROWNOUT في الوضع الطبيعي وحقن الأعطال...',
+        },
+        reflection: {
+          en: 'How would you upgrade this rover with a MOSFET driver (TB6612FNG) or ROS 2 /cmd_vel watchdog?',
+          ar: 'كيف ستطوّر الروبوت بمشغّل MOSFET (TB6612FNG) أو مراقب أمان ROS 2 /cmd_vel؟',
+        },
+      }}
+      calibrationSummary={[
+        { label: 'V_battery', value: `${batteryVoltageV.toFixed(1)}V (2S LiPo)` },
+        { label: 'V_mot (−2.0V drop)', value: `${result.effectiveMotorVoltageV.toFixed(2)}V / ${result.motorRailAfterDropV.toFixed(1)}V` },
+        { label: 'PWM / Drive FSM', value: `${pwmDuty}/255 · ${result.driveState}` },
+        { label: 'Obstacle / v(T)', value: `${obstacleFrontCm} cm · ${result.speedOfSoundMs} m/s` },
+      ]}
+      primmRecord={primmRecord}
+      mentorTier3Unlocked={mentorTier3Unlocked}
+      onTrackPrimmStage={onTrackPrimmStage}
+      onSaveNotebook={onSaveNotebook}
+      onGoToPortfolio={onGoToPortfolio}
+      onOpenReference={onOpenReference}
+      onOpenMentor={(currentCode) =>
+        onOpenMentor({
+          id: 'track2-l298n-rover',
+          title: {
+            en: 'Obstacle-Avoiding Rover & L298N Motor Isolation Lab',
+            ar: 'روبوت تفادي العوائق وعزل طاقة جسر L298N',
+          },
+          platform: 'Arduino Uno R3 + L298N',
+          voltage: '5V Logic + 7.4V 2S LiPo Isolated',
+          wiringSummary:
+            'L298N +12V <- 7.4V LiPo; L298N GND <-> Uno GND; ENA/ENB -> ~D5/~D9; HC-SR04 D7/D8; SG90 -> D3 (isolated 5V).',
+          defaultCode: currentCode || TRACK2_ROVER_SKETCH,
+          quickSymptoms: [
+            {
+              en: 'Arduino Uno resets whenever both L298N DC motors spin up',
+              ar: 'يعيد Arduino Uno التشغيل كلما بدأ محركا L298N بالدوران',
+            },
+            {
+              en: 'Motors buzz faintly and refuse to turn on a 6V battery with L298N',
+              ar: 'تصدر المحركات أزيزاً ولا تدور مع بطارية 6V عبر L298N',
+            },
+          ],
+        })
+      }
+      runWorkbench={runWorkbench}
+      footerTools={
+        <HardwareBridgePanel
+          lang={lang}
+          projectId="track2-l298n-rover"
+          titleEn="Track 2 Obstacle-Avoiding Rover (L298N)"
+          platform="Arduino Uno R3"
+          voltage="5V Logic + 7.4V Isolated"
+          code={TRACK2_ROVER_SKETCH}
+          labModuleId="rover"
+          onVerifyRealSilicon={onVerifyHardwareSilicon}
+        />
+      }
+    />
   );
 };

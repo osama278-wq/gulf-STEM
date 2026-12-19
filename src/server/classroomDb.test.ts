@@ -171,3 +171,42 @@ test('applyMergeGuestState syncs offline guest progress into class account witho
   assert.ok(merged.state.verifiedHardwareModules?.includes('lamp'));
   assert.ok(merged.state.badges.some((b) => b.id === 'verified_real_silicon' && b.earned));
 });
+
+test('ClassroomDb.resetStudent resets progress strictly within the teacher cohort', () => {
+  const db = new ClassroomDb({ dbPath: ':memory:' });
+  try {
+    const teacher = db.loginTeacher({
+      displayName: 'Eng. Osama Al-Sharif',
+      accessCode: DEFAULT_TEACHER_ACCESS_CODE,
+      joinCode: DEFAULT_COHORT_CODE,
+    });
+    assert.ok(teacher.ok);
+    if (!teacher.ok) return;
+
+    const student = db.joinStudent({ displayName: 'Salim Al-Harthy', joinCode: DEFAULT_COHORT_CODE });
+    assert.ok(student.ok);
+    if (!student.ok) return;
+
+    // Advance student state
+    const pred = applyPredict(student.state, { q1: 'a', q2: 'b', q3: 'a' });
+    assert.ok(pred.ok);
+    if (pred.ok) {
+      db.saveUserState(student.session.userId, student.session.cohortId, pred.state);
+    }
+    assert.equal(db.getUserState(student.session.userId).primm.predictSubmitted, true);
+
+    // Cross-cohort reset must be rejected
+    const wrongCohort = db.resetStudent('cohort-other', student.session.userId);
+    assert.equal(wrongCohort.ok, false);
+
+    // Valid cohort reset restores clean baseline while keeping display name
+    const reset = db.resetStudent(teacher.session.cohortId, student.session.userId);
+    assert.ok(reset.ok);
+    if (!reset.ok) return;
+    assert.equal(reset.state.primm.predictSubmitted, false);
+    assert.equal(reset.state.studentName.en, 'Salim Al-Harthy');
+    assert.equal(db.getUserState(student.session.userId).primm.predictSubmitted, false);
+  } finally {
+    db.close();
+  }
+});

@@ -17,6 +17,7 @@ import {
   applyStage,
   applyToggleBookmark,
   applyToggleSecurity,
+  applyTrackPrimmStage,
   applyVerifyHardwareSilicon,
   type ReducerResult,
 } from './src/lib/studioReducer.ts';
@@ -77,7 +78,7 @@ function resolveRequestContext(req: express.Request): RequestContext {
   };
 }
 
-/** Run a pure reducer against the scoped SQLite user state and send the HTTP response. */
+/** Run a pure reducer against the authenticated SQLite user state and send the HTTP response. */
 function commit<T extends object>(
   req: express.Request,
   res: express.Response,
@@ -85,6 +86,12 @@ function commit<T extends object>(
   okStatus = 200,
 ): void {
   const ctx = resolveRequestContext(req);
+  if (!ctx.session) {
+    res.status(401).json({
+      error: 'Guest Mode saves locally in your browser. Sign in with a class code to sync with the server.',
+    });
+    return;
+  }
   const result = reducer(ctx);
   if (!result.ok) {
     res.status(result.status).json({ error: result.error });
@@ -216,6 +223,13 @@ async function startServer() {
   // -------- Scoped Studio State Endpoints --------
   app.get('/api/state', (req, res) => {
     const ctx = resolveRequestContext(req);
+    if (!ctx.session) {
+      // Return a fresh, isolated read-only demo state so unsigned visitors never share mutable server state
+      const freshGuest = createInitialStudioState();
+      freshGuest.studentName = { en: 'Guest Explorer', ar: 'زائر المختبر' };
+      res.json(freshGuest);
+      return;
+    }
     res.json(ctx.state);
   });
 
@@ -232,7 +246,15 @@ async function startServer() {
   });
 
   app.post('/api/primm/modify', (req, res) => {
-    commit(req, res, (ctx) => applyModify(ctx.state, req.body?.code));
+    commit(req, res, (ctx) =>
+      applyModify(ctx.state, req.body?.code, {
+        usedSolutionShortcut: Boolean(req.body?.usedSolutionShortcut),
+      }),
+    );
+  });
+
+  app.post('/api/primm/track', (req, res) => {
+    commit(req, res, (ctx) => applyTrackPrimmStage(ctx.state, req.body ?? {}));
   });
 
   app.post('/api/notebooks', (req, res) => {
@@ -271,7 +293,7 @@ async function startServer() {
     }
 
     const ctx = resolveRequestContext(req);
-    if (validated.data.tier === 3) {
+    if (ctx.session && validated.data.tier === 3) {
       const esc = applyRecordMentorEscalation(ctx.state, 3);
       if (esc.ok) {
         db.saveUserState(ctx.userId, ctx.cohortId, esc.state);
@@ -280,7 +302,7 @@ async function startServer() {
 
     try {
       const hint = await generateMentorHint(validated.data);
-      if (hint.tier === 1 && hint.safetyAlert) {
+      if (ctx.session && hint.tier === 1 && hint.safetyAlert) {
         const latest = db.getUserState(ctx.userId);
         const sa = applyRecordSafetyAlert(latest, {
           ruleTag: /adc2/i.test(hint.safetyAlert)
@@ -313,10 +335,14 @@ async function startServer() {
 
   app.post('/api/reset', (req, res) => {
     const ctx = resolveRequestContext(req);
-    const fresh = createInitialStudioState();
-    if (ctx.session) {
-      fresh.studentName = { en: ctx.session.displayName, ar: ctx.session.displayName };
+    if (!ctx.session) {
+      const freshGuest = createInitialStudioState();
+      freshGuest.studentName = { en: 'Guest Explorer', ar: 'زائر المختبر' };
+      res.json({ state: freshGuest });
+      return;
     }
+    const fresh = createInitialStudioState();
+    fresh.studentName = { en: ctx.session.displayName, ar: ctx.session.displayName };
     db.saveUserState(ctx.userId, ctx.cohortId, fresh);
     res.json({ state: fresh });
   });
@@ -367,6 +393,17 @@ async function startServer() {
       return;
     }
     res.json({ entry: result.entry });
+  });
+
+  app.post('/api/supervisor/students/:userId/reset', (req, res) => {
+    const teacher = requireTeacher(req, res);
+    if (!teacher) return;
+    const result = db.resetStudent(teacher.cohortId, req.params.userId);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, userId: req.params.userId, displayName: result.displayName });
   });
 
   if (process.env.NODE_ENV !== 'production') {

@@ -17,6 +17,7 @@ export interface AcademyTrackModule {
   status: 'interactive' | 'guided';
   labModule?: LabModuleId;
   skills: string[];
+  foundationAccessible?: boolean;
 }
 
 export interface AcademyTrack {
@@ -170,6 +171,7 @@ void loop() {
         status: 'interactive',
         labModule: 'lamp',
         skills: ['V = I·R', 'Voltage Divider', 'Current Limiting'],
+        foundationAccessible: true,
       },
       {
         id: 'T1-M2',
@@ -183,6 +185,7 @@ void loop() {
         status: 'interactive',
         labModule: 'lamp',
         skills: ['10-bit ADC', 'Hardware PWM', 'Serial Monitor'],
+        foundationAccessible: true,
       },
       {
         id: 'T1-M3',
@@ -195,6 +198,7 @@ void loop() {
         durationMin: 40,
         status: 'guided',
         skills: ['millis() FSM', 'Debouncing', 'Zero-Blocking Loops'],
+        foundationAccessible: true,
       },
     ],
   },
@@ -253,6 +257,7 @@ class RoverSerialBridge(Node):
         status: 'interactive',
         labModule: 'solar',
         skills: ['H-Bridge Torque', '2.0V Darlington Drop', 'Inductive Spikes'],
+        foundationAccessible: true,
       },
       {
         id: 'T2-M2',
@@ -266,6 +271,7 @@ class RoverSerialBridge(Node):
         status: 'interactive',
         labModule: 'rover',
         skills: ['Time-of-Flight', 'Median Filtering', 'Reactive Avoidance'],
+        foundationAccessible: true,
       },
       {
         id: 'T2-M3',

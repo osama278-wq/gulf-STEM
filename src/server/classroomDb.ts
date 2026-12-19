@@ -728,6 +728,27 @@ export class ClassroomDb {
     return result;
   }
 
+  public resetStudent(
+    cohortId: string,
+    studentUserId: string,
+  ):
+    | { ok: true; state: StudioState; displayName: string }
+    | { ok: false; status: number; error: string } {
+    if (!studentUserId || studentUserId.length > 80) {
+      return { ok: false, status: 400, error: 'Invalid student id.' };
+    }
+    const student = this.db
+      .prepare("SELECT id, display_name FROM users WHERE id = ? AND cohort_id = ? AND role = 'student'")
+      .get(studentUserId, cohortId) as { id: string; display_name: string } | undefined;
+    if (!student) {
+      return { ok: false, status: 404, error: 'Student not found in your cohort.' };
+    }
+    const fresh = createInitialStudioState();
+    fresh.studentName = { en: student.display_name, ar: student.display_name };
+    this.saveUserState(student.id, cohortId, fresh);
+    return { ok: true, state: fresh, displayName: student.display_name };
+  }
+
   public close(): void {
     this.db.close();
   }

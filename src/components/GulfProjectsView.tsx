@@ -29,6 +29,7 @@ import type { LabModuleId } from '../lib/diagnosticQuiz';
 import { t, UI_STRINGS } from '../lib/i18n';
 import type {
   GccStandardCode,
+  GradeBand,
   GulfProject,
   Language,
   MentorContext,
@@ -158,6 +159,7 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
   const [selectedLevel, setSelectedLevel] = useState<'all' | 1 | 2 | 3 | 4>('all');
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('all');
   const [selectedStandard, setSelectedStandard] = useState<'all' | GccStandardCode>('all');
+  const [gradeBand, setGradeBand] = useState<GradeBand>('all');
   const [activeProject, setActiveProject] = useState<GulfProject | null>(null);
   const [briefTab, setBriefTab] = useState<BriefTab>('overview');
   const [copiedCode, setCopiedCode] = useState(false);
@@ -169,14 +171,17 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
   const filteredProjects = useMemo(() => {
     return GULF_PROJECTS.filter((p) => {
       const scopeOk = scope === 'all' || p.signature;
+      const isFoundation = p.foundationAccessible ?? p.level <= 2;
+      const bandOk =
+        gradeBand === 'all' || (gradeBand === 'foundation' ? isFoundation : !isFoundation);
       const levelOk = selectedLevel === 'all' || p.level === selectedLevel;
       const catOk = selectedCategory === 'all' || p.category === selectedCategory;
       const stdOk =
         selectedStandard === 'all' ||
         getProjectGccStandards(p).some((tag) => tag.framework === selectedStandard);
-      return scopeOk && levelOk && catOk && stdOk;
+      return scopeOk && bandOk && levelOk && catOk && stdOk;
     });
-  }, [scope, selectedLevel, selectedCategory, selectedStandard]);
+  }, [scope, gradeBand, selectedLevel, selectedCategory, selectedStandard]);
 
   const handleOpenBrief = (project: GulfProject) => {
     setActiveProject(project);
@@ -273,36 +278,77 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
         </section>
 
         <div className="space-y-3 border-b border-slate-200 dark:border-slate-800 pb-4">
-          {/* Collection scope: all vs Signature Series */}
-          <div
-            role="group"
-            aria-label={lang === 'ar' ? 'نطاق المجموعة' : 'Collection scope'}
-            className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-fit"
-          >
-            {(
-              [
-                { id: 'all', en: `All Projects (${GULF_PROJECTS.length})`, ar: `جميع المشاريع (${GULF_PROJECTS.length})` },
-                { id: 'signature', en: `Signature Series · Grades 10–12 (${signatureCount})`, ar: `السلسلة المميزة · الصفوف 10–12 (${signatureCount})` },
-              ] as const
-            ).map((opt) => {
-              const active = scope === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setScope(opt.id)}
-                  aria-pressed={active}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
-                    active
-                      ? 'bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-300 shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  {opt.id === 'signature' && <Award className="w-3.5 h-3.5" aria-hidden="true" />}
-                  {lang === 'ar' ? opt.ar : opt.en}
-                </button>
-              );
-            })}
+          {/* Collection scope & K-12 Pathway Grade-Band selector */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div
+              role="group"
+              aria-label={lang === 'ar' ? 'نطاق المجموعة' : 'Collection scope'}
+              className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-fit"
+            >
+              {(
+                [
+                  { id: 'all', en: `All Projects (${GULF_PROJECTS.length})`, ar: `جميع المشاريع (${GULF_PROJECTS.length})` },
+                  { id: 'signature', en: `Signature Series · Grades 10–12 (${signatureCount})`, ar: `السلسلة المميزة · الصفوف 10–12 (${signatureCount})` },
+                ] as const
+              ).map((opt) => {
+                const active = scope === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setScope(opt.id)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
+                      active
+                        ? 'bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-300 shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {opt.id === 'signature' && <Award className="w-3.5 h-3.5" aria-hidden="true" />}
+                    {lang === 'ar' ? opt.ar : opt.en}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              role="group"
+              aria-label={lang === 'ar' ? 'تصفية حسب المرحلة الدراسية K-12' : 'Filter by K-12 Pathway Grade Band'}
+              className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-fit"
+            >
+              {(
+                [
+                  { id: 'all', en: 'All Bands', ar: 'جميع المراحل' },
+                  {
+                    id: 'foundation',
+                    en: 'Foundation (Grades 6–9 · Ages 11–14)',
+                    ar: 'التأسيسي (الصفوف 6–9 · 11–14 سنة)',
+                  },
+                  {
+                    id: 'senior',
+                    en: 'Senior Engineering (Grades 10–12 · Ages 15–18)',
+                    ar: 'الهندسة المتقدمة (الصفوف 10–12 · 15–18 سنة)',
+                  },
+                ] as const
+              ).map((band) => {
+                const active = gradeBand === band.id;
+                return (
+                  <button
+                    key={band.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setGradeBand(band.id)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                      active
+                        ? 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {lang === 'ar' ? band.ar : band.en}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Level 1-4 Segmented Filter */}
@@ -418,6 +464,7 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
             type="button"
             onClick={() => {
               setScope('all');
+              setGradeBand('all');
               setSelectedLevel('all');
               setSelectedCategory('all');
               setSelectedStandard('all');
@@ -590,13 +637,15 @@ export const GulfProjectsView: React.FC<GulfProjectsViewProps> = ({
                         {project.durationHours}
                         {lang === 'ar' ? ' س' : 'h'}
                       </span>
-                      {project.gradeBand && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-semibold text-amber-700 dark:text-amber-400">
-                            {lang === 'ar' ? 'الصفوف 10–12' : project.gradeBand}
-                          </span>
-                        </>
+                      <span aria-hidden="true">·</span>
+                      {(project.foundationAccessible ?? project.level <= 2) ? (
+                        <span className="font-semibold text-teal-700 dark:text-teal-400">
+                          {lang === 'ar' ? 'تأسيسي · الصفوف 6–9+' : 'Foundation · Grades 6–9+'}
+                        </span>
+                      ) : (
+                        <span className="font-semibold text-amber-700 dark:text-amber-400">
+                          {lang === 'ar' ? 'الصفوف 10–12' : project.gradeBand ?? 'Grades 10–12'}
+                        </span>
                       )}
                     </div>
 

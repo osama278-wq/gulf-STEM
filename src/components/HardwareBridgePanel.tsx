@@ -43,7 +43,7 @@ interface WebSerialPort {
   writable?: WritableStream<Uint8Array> | null;
 }
 
-interface NavigatorWithSerial extends Navigator {
+interface NavigatorWithSerial extends Omit<Navigator, 'serial'> {
   serial?: {
     requestPort: (options?: {
       filters?: Array<{ usbVendorId?: number; usbProductId?: number }>;

@@ -22,6 +22,19 @@ export const LOCAL_STATE_KEY = 'arab-gulf-stem-lab:studio-state:v1';
 export const LOCAL_GUEST_BACKUP_KEY = 'arab-gulf-stem-lab:guest-backup:v1';
 export const AUTH_SESSION_KEY = 'arab-gulf-stem-lab:auth-session:v1';
 
+export function createFreshGuestState(): StudioState {
+  const fresh = createInitialStudioState();
+  fresh.studentName = { en: 'Guest Explorer', ar: 'زائر المختبر' };
+  return fresh;
+}
+
+export function resetGuestState(): StudioState {
+  const fresh = createFreshGuestState();
+  writeLocalState(fresh);
+  writeGuestBackupState(fresh);
+  return fresh;
+}
+
 export function readLocalState(): StudioState | null {
   try {
     const raw = window.localStorage.getItem(LOCAL_STATE_KEY);
@@ -96,6 +109,8 @@ export function hasUnsyncedGuestProgress(guest: StudioState | null): boolean {
     guest.primm.investigateCompleted ||
     guest.primm.modifyPassed ||
     guest.primm.makeCompleted ||
+    Boolean(guest.trackPrimm?.rover?.predictSubmitted) ||
+    Boolean(guest.trackPrimm?.esp32?.predictSubmitted) ||
     guest.notebooks.some((n) => n.id !== 'nb-seed-1') ||
     (guest.verifiedHardwareModules ?? []).length > 0
   );
@@ -126,8 +141,8 @@ export async function loadStudioState(): Promise<{
   cohortSettings: CohortSettings | null;
 }> {
   const storedSession = readAuthSession();
-  try {
-    if (storedSession) {
+  if (storedSession) {
+    try {
       const meRes = await fetchWithTimeout('/api/auth/me', {
         headers: authHeaders(storedSession.token),
       });
@@ -151,20 +166,22 @@ export async function loadStudioState(): Promise<{
       } else if (meRes.status === 401) {
         writeAuthSession(null);
       }
+    } catch {
+      const fallback = readLocalState() ?? createFreshGuestState();
+      writeLocalState(fallback);
+      return { state: fallback, mode: 'guest', session: storedSession, cohortSettings: null };
     }
-
-    const res = await fetchWithTimeout('/api/state');
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const state = normaliseState(await res.json());
-    if (!state) throw new Error('Invalid state');
-    writeLocalState(state);
-    return { state, mode: 'server', session: null, cohortSettings: null };
-  } catch {
-    const state = readLocalState() ?? createInitialStudioState();
-    writeLocalState(state);
-    writeGuestBackupState(state);
-    return { state, mode: 'guest', session: storedSession, cohortSettings: null };
   }
+
+  // Unsigned visitors run in an isolated browser-scoped Guest Mode (never overwriting shared server state).
+  const guestState = readGuestBackupState() ?? readLocalState() ?? createFreshGuestState();
+  // Ensure legacy cached default demo name does not masquerade as shared server profile
+  if (guestState.studentName.en === 'Tariq Al-Mansoori') {
+    guestState.studentName = { en: 'Guest Explorer', ar: 'زائر المختبر' };
+  }
+  writeLocalState(guestState);
+  writeGuestBackupState(guestState);
+  return { state: guestState, mode: 'guest', session: null, cohortSettings: null };
 }
 
 export type OpOutcome<T> =
@@ -370,5 +387,26 @@ export async function submitTeacherNotebookReview(
     return { ok: true, entry: data.entry };
   } catch {
     return { ok: false, error: 'Unable to save teacher notebook review.' };
+  }
+}
+
+export async function resetCohortStudent(
+  studentUserId: string,
+): Promise<{ ok: true; userId: string; displayName?: string } | { ok: false; error: string }> {
+  try {
+    const res = await fetchWithTimeout(
+      `/api/supervisor/students/${encodeURIComponent(studentUserId)}/reset`,
+      {
+        method: 'POST',
+        headers: authHeaders(undefined, true),
+      },
+    );
+    const data = (await res.json()) as { ok?: boolean; userId?: string; displayName?: string; error?: string };
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.error ?? `HTTP ${res.status}` };
+    }
+    return { ok: true, userId: data.userId ?? studentUserId, displayName: data.displayName };
+  } catch {
+    return { ok: false, error: 'Unable to reset student progress on server.' };
   }
 }

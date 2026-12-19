@@ -61,6 +61,15 @@ export function normaliseState(parsed: unknown): StudioState | null {
   if (typeof s.primm.predictFailedAttempts !== 'number') {
     s.primm.predictFailedAttempts = 0;
   }
+  if (typeof s.primm.modifyUsedSolutionShortcut !== 'boolean') {
+    s.primm.modifyUsedSolutionShortcut = false;
+  }
+  if (typeof s.primm.modifyFailedAttempts !== 'number') {
+    s.primm.modifyFailedAttempts = 0;
+  }
+  if (!s.trackPrimm || typeof s.trackPrimm !== 'object') {
+    s.trackPrimm = {};
+  }
   if (
     Array.isArray(s.badges) &&
     !s.badges.some((b) => b.id === 'verified_real_silicon')
@@ -165,21 +174,101 @@ export function applyStage(
 export function applyModify(
   prev: StudioState,
   code: unknown,
-): ReducerResult<{ validation: ModifyValidationResult }> {
+  opts?: { usedSolutionShortcut?: boolean },
+): ReducerResult<{ validation: ModifyValidationResult; usedSolutionShortcut: boolean }> {
   if (typeof code !== 'string' || code.trim().length < 20 || code.length > 8000) {
     return { ok: false, status: 400, error: 'Code must be between 20 and 8000 characters.' };
   }
   const validation = validateModifiedLampCode(code);
   const state = clone(prev);
   state.primm.modifyCode = code;
-  if (validation.passed && !state.primm.modifyPassed) {
-    state.primm.modifyPassed = true;
-    boostSkills(state, { algorithmic_thinking: 7, debugging: 8, calibration: 8, control_logic: 6 });
-    unlockBadge(state, 'serial_diagnostician');
-  } else if (validation.passed) {
-    state.primm.modifyPassed = true;
+  const usedShortcut = Boolean(opts?.usedSolutionShortcut);
+  const previouslyEarnedCleanly = Boolean(
+    state.primm.modifyPassed && !state.primm.modifyUsedSolutionShortcut,
+  );
+
+  if (!validation.passed) {
+    state.primm.modifyFailedAttempts = (state.primm.modifyFailedAttempts ?? 0) + 1;
+    return { ok: true, state, validation, usedSolutionShortcut: usedShortcut };
   }
-  return { ok: true, state, validation };
+
+  state.primm.modifyPassed = true;
+  if (usedShortcut && !previouslyEarnedCleanly) {
+    // Allow inspection and progression to Make, but award 0 XP and do NOT unlock the badge.
+    state.primm.modifyUsedSolutionShortcut = true;
+  } else if (!usedShortcut) {
+    state.primm.modifyUsedSolutionShortcut = false;
+    if (!previouslyEarnedCleanly) {
+      boostSkills(state, { algorithmic_thinking: 7, debugging: 8, calibration: 8, control_logic: 6 });
+      unlockBadge(state, 'serial_diagnostician');
+    }
+  }
+  return { ok: true, state, validation, usedSolutionShortcut: Boolean(state.primm.modifyUsedSolutionShortcut) };
+}
+
+export function applyTrackPrimmStage(
+  prev: StudioState,
+  payload: {
+    track?: unknown;
+    stage?: unknown;
+    score?: unknown;
+    usedSolutionShortcut?: unknown;
+  },
+  now = new Date(),
+): ReducerResult {
+  const track = payload.track;
+  const stage = payload.stage;
+  if (track !== 'rover' && track !== 'esp32') {
+    return { ok: false, status: 400, error: 'Invalid PRIMM track.' };
+  }
+  if (stage !== 'predict' && stage !== 'modify' && stage !== 'make') {
+    return { ok: false, status: 400, error: 'Invalid PRIMM track stage.' };
+  }
+
+  const state = clone(prev);
+  if (!state.trackPrimm) state.trackPrimm = {};
+  const current = state.trackPrimm[track] ?? {
+    predictSubmitted: false,
+    predictScore: 0,
+    modifyPassed: false,
+    modifyUsedSolutionShortcut: false,
+    makeCompleted: false,
+  };
+
+  if (stage === 'predict') {
+    const score = Number.isFinite(Number(payload.score))
+      ? Math.max(0, Math.min(3, Math.round(Number(payload.score))))
+      : 0;
+    const firstTime = !current.predictSubmitted;
+    current.predictSubmitted = true;
+    current.predictScore = Math.max(current.predictScore, score);
+    if (firstTime) {
+      boostSkills(state, { decomposition: 3, pattern_recognition: 4 });
+    }
+  } else if (stage === 'modify') {
+    const usedShortcut = Boolean(payload.usedSolutionShortcut);
+    const previouslyClean = current.modifyPassed && !current.modifyUsedSolutionShortcut;
+    current.modifyPassed = true;
+    if (usedShortcut && !previouslyClean) {
+      current.modifyUsedSolutionShortcut = true;
+    } else if (!usedShortcut) {
+      current.modifyUsedSolutionShortcut = false;
+      if (!previouslyClean) {
+        if (track === 'rover') {
+          boostSkills(state, { control_logic: 6, hw_sw_interface: 6, debugging: 5 });
+          unlockBadge(state, 'actuator_control', now);
+        } else {
+          boostSkills(state, { abstraction: 6, data_representation: 6, hw_sw_interface: 5 });
+          unlockBadge(state, 'esp32_3v3_architect', now);
+        }
+      }
+    }
+  } else if (stage === 'make') {
+    current.makeCompleted = true;
+  }
+
+  state.trackPrimm[track] = current;
+  return { ok: true, state };
 }
 
 export function applyAddNotebook(
@@ -470,11 +559,42 @@ export function applyMergeGuestState(
     new Set([...state.primm.investigateVisitedIds, ...gP.investigateVisitedIds]),
   );
   state.primm.investigateCompleted = state.primm.investigateCompleted || gP.investigateCompleted;
-  if (gP.modifyPassed && !state.primm.modifyPassed) {
+  if (gP.modifyPassed && (!state.primm.modifyPassed || (state.primm.modifyUsedSolutionShortcut && !gP.modifyUsedSolutionShortcut))) {
     state.primm.modifyPassed = true;
     state.primm.modifyCode = gP.modifyCode;
+    state.primm.modifyUsedSolutionShortcut = Boolean(gP.modifyUsedSolutionShortcut);
   }
+  state.primm.modifyFailedAttempts = Math.max(
+    state.primm.modifyFailedAttempts ?? 0,
+    gP.modifyFailedAttempts ?? 0,
+  );
   state.primm.makeCompleted = state.primm.makeCompleted || gP.makeCompleted;
+
+  // Merge Level 2 / Level 3 trackPrimm monotonically
+  if (guest.trackPrimm) {
+    if (!state.trackPrimm) state.trackPrimm = {};
+    for (const key of ['rover', 'esp32'] as const) {
+      const gRec = guest.trackPrimm[key];
+      if (!gRec) continue;
+      const aRec = state.trackPrimm[key];
+      if (!aRec) {
+        state.trackPrimm[key] = { ...gRec };
+      } else {
+        const cleanAccount = aRec.modifyPassed && !aRec.modifyUsedSolutionShortcut;
+        const cleanGuest = gRec.modifyPassed && !gRec.modifyUsedSolutionShortcut;
+        state.trackPrimm[key] = {
+          predictSubmitted: aRec.predictSubmitted || gRec.predictSubmitted,
+          predictScore: Math.max(aRec.predictScore, gRec.predictScore),
+          modifyPassed: aRec.modifyPassed || gRec.modifyPassed,
+          modifyUsedSolutionShortcut:
+            cleanAccount || cleanGuest
+              ? false
+              : Boolean(aRec.modifyUsedSolutionShortcut || gRec.modifyUsedSolutionShortcut),
+          makeCompleted: aRec.makeCompleted || gRec.makeCompleted,
+        };
+      }
+    }
+  }
 
   // Keep highest CT skill mastery
   const guestSkillMap = new Map(guest.ctSkills.map((sk) => [sk.id, sk.mastery]));

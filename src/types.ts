@@ -17,6 +17,8 @@ export interface GccCurriculumTag {
   label: BilingualText;
 }
 export type PrimmStage = 'predict' | 'run' | 'investigate' | 'modify' | 'make';
+export type GradeBand = 'all' | 'foundation' | 'senior';
+export type TrackGateStatus = 'unlocked' | 'recommended_next' | 'prerequisite_pending';
 
 export interface BilingualText {
   en: string;
@@ -189,6 +191,8 @@ export interface GulfProject {
   /** Osama Al-Sharif Signature Series (Grades 10–12) */
   signature?: boolean;
   gradeBand?: string;
+  /** Accessible in the K-12 Foundation Pathway (Grades 6–9 · Ages 11–14) as well as Senior */
+  foundationAccessible?: boolean;
   award?: BilingualText;
   /** Opens a dedicated full interactive module instead of the generic brief */
   fullModuleId?: 'flagship-irrigation';
@@ -325,6 +329,16 @@ export interface PrimmProgress {
   investigateCompleted: boolean;
   modifyCode: string;
   modifyPassed: boolean;
+  modifyUsedSolutionShortcut?: boolean;
+  modifyFailedAttempts?: number;
+  makeCompleted: boolean;
+}
+
+export interface ModulePrimmRecord {
+  predictSubmitted: boolean;
+  predictScore: number;
+  modifyPassed: boolean;
+  modifyUsedSolutionShortcut?: boolean;
   makeCompleted: boolean;
 }
 
@@ -332,6 +346,10 @@ export interface StudioState {
   studentName: BilingualText;
   grade: BilingualText;
   primm: PrimmProgress;
+  trackPrimm?: {
+    rover?: ModulePrimmRecord;
+    esp32?: ModulePrimmRecord;
+  };
   ctSkills: CtSkill[];
   badges: CompetenceBadge[];
   notebooks: NotebookEntry[];

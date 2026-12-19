@@ -33,13 +33,22 @@ import {
   type FalajModifyValidationResult,
 } from '../lib/falajSim';
 import { t, UI_STRINGS } from '../lib/i18n';
+import { useNotebookDraft } from '../lib/useNotebookDraft';
 import type { Language, MentorContext, PrimmStage } from '../types';
 import { BidiText } from './BidiText';
 import { FalajWorkbenchSvg } from './FalajWorkbenchSvg';
 import { HardwareBridgePanel } from './HardwareBridgePanel';
 
+const DEFAULT_FALAJ_RUBRIC: Record<string, 1 | 2 | 3 | 4> = {
+  circuit: 3,
+  code: 3,
+  testing: 3,
+  reflection: 3,
+};
+
 interface FalajPblModuleViewProps {
   lang: Language;
+  mentorTier3Unlocked?: boolean;
   onOpenReference: () => void;
   onOpenMentor: (ctx: MentorContext) => void;
   onSaveNotebook: (payload: {
@@ -65,6 +74,7 @@ const PRIMM_ORDER: PrimmStage[] = [
 
 export const FalajPblModuleView: React.FC<FalajPblModuleViewProps> = ({
   lang,
+  mentorTier3Unlocked = false,
   onOpenReference,
   onOpenMentor,
   onSaveNotebook,
@@ -87,23 +97,30 @@ export const FalajPblModuleView: React.FC<FalajPblModuleViewProps> = ({
     FALAJ_INVESTIGATE_HOTSPOTS[0].id,
   );
 
-  // Modify code challenge state
+  // Modify code challenge state with anti-farming shortcut gating
   const [codeDraft, setCodeDraft] = useState<string>(FALAJ_MODIFY_STARTER_CODE);
   const [modifyResult, setModifyResult] = useState<FalajModifyValidationResult>(
     () => validateFalajModifyCode(FALAJ_MODIFY_STARTER_CODE),
   );
+  const [failedVerifyAttempts, setFailedVerifyAttempts] = useState(0);
+  const [usedSolutionShortcut, setUsedSolutionShortcut] = useState(false);
+  const solutionPatternUnlocked = failedVerifyAttempts >= 2 || mentorTier3Unlocked;
 
-  // Make Notebook + Rubric state
-  const [nbTitle, setNbTitle] = useState('');
-  const [nbHypothesis, setNbHypothesis] = useState('');
-  const [nbObservations, setNbObservations] = useState('');
-  const [nbReflection, setNbReflection] = useState('');
-  const [rubricScores, setRubricScores] = useState<Record<string, 1 | 2 | 3 | 4>>({
-    circuit: 3,
-    code: 3,
-    testing: 3,
-    reflection: 3,
-  });
+  // Make Notebook + Rubric state with debounced localStorage autosave
+  const {
+    title: nbTitle,
+    setTitle: setNbTitle,
+    hypothesis: nbHypothesis,
+    setHypothesis: setNbHypothesis,
+    observations: nbObservations,
+    setObservations: setNbObservations,
+    reflection: nbReflection,
+    setReflection: setNbReflection,
+    rubricScores,
+    setRubricScores,
+    savedAtTime: draftSavedAtTime,
+    clearDraft,
+  } = useNotebookDraft('L4-01', DEFAULT_FALAJ_RUBRIC);
   const [nbError, setNbError] = useState('');
   const [nbSaved, setNbSaved] = useState(false);
   const [savingNotebook, setSavingNotebook] = useState(false);
@@ -244,10 +261,7 @@ export const FalajPblModuleView: React.FC<FalajPblModuleViewProps> = ({
       });
       if (ok) {
         setNbSaved(true);
-        setNbTitle('');
-        setNbHypothesis('');
-        setNbObservations('');
-        setNbReflection('');
+        clearDraft();
       }
     } finally {
       setSavingNotebook(false);
@@ -691,15 +705,34 @@ export const FalajPblModuleView: React.FC<FalajPblModuleViewProps> = ({
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
+                      disabled={!solutionPatternUnlocked}
+                      title={
+                        solutionPatternUnlocked
+                          ? lang === 'ar'
+                            ? 'إدراج الحل للمعاينة فقط (0 XP)'
+                            : 'Insert reference solution for inspection only (0 XP)'
+                          : lang === 'ar'
+                          ? 'يُفتح بعد محاولتَي تحقق أو طلب تلميح المستوى 3 من المرشد الذكي'
+                          : 'Unlocks after 2 verification attempts or Tier 3 AI Mentor hint'
+                      }
                       onClick={() => {
+                        if (!solutionPatternUnlocked) return;
                         setCodeDraft(FALAJ_VERIFIED_MODIFY_CODE);
                         setModifyResult(
                           validateFalajModifyCode(FALAJ_VERIFIED_MODIFY_CODE),
                         );
+                        setUsedSolutionShortcut(true);
                       }}
-                      className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-teal-600"
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold ${
+                        solutionPatternUnlocked
+                          ? 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-600'
+                          : 'border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed'
+                      }`}
                     >
-                      {t(UI_STRINGS.lab.applyHint, lang)}
+                      {!solutionPatternUnlocked && (
+                        <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{t(UI_STRINGS.lab.applyHint, lang)}</span>
                     </button>
                     <button
                       type="button"
@@ -708,6 +741,7 @@ export const FalajPblModuleView: React.FC<FalajPblModuleViewProps> = ({
                         setModifyResult(
                           validateFalajModifyCode(FALAJ_MODIFY_STARTER_CODE),
                         );
+                        setUsedSolutionShortcut(false);
                       }}
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400"
                     >
@@ -715,6 +749,25 @@ export const FalajPblModuleView: React.FC<FalajPblModuleViewProps> = ({
                       <span>{t(UI_STRINGS.lab.resetStarter, lang)}</span>
                     </button>
                   </div>
+
+                  {!solutionPatternUnlocked && (
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {lang === 'ar'
+                        ? `نمط الحل يُفتح بعد محاولتَي تحقق (${failedVerifyAttempts}/2) أو تلميح المستوى 3 من م. أسامة.`
+                        : `Insert Solution Pattern unlocks after 2 verify attempts (${failedVerifyAttempts}/2) or Tier 3 AI Mentor hint.`}
+                    </p>
+                  )}
+
+                  {usedSolutionShortcut && (
+                    <div
+                      role="status"
+                      className="rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/35 p-2.5 text-xs text-amber-950 dark:text-amber-200"
+                    >
+                      {lang === 'ar'
+                        ? 'تم إدراج الحل المرجعي للمعاينة فقط (0 XP). أعد ضبط الشيفرة وحلها بنفسك للتحقق الذاتي.'
+                        : 'Reference solution inserted for inspection only (0 XP). Reset code and solve independently for full credit.'}
+                    </div>
+                  )}
 
                   {modifyResult.passed && (
                     <button
@@ -857,9 +910,11 @@ export const FalajPblModuleView: React.FC<FalajPblModuleViewProps> = ({
                     </span>
                     <button
                       type="button"
-                      onClick={() =>
-                        setModifyResult(validateFalajModifyCode(codeDraft))
-                      }
+                      onClick={() => {
+                        const res = validateFalajModifyCode(codeDraft);
+                        setModifyResult(res);
+                        if (!res.passed) setFailedVerifyAttempts((n) => n + 1);
+                      }}
                       className="px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-slate-950 text-xs font-semibold"
                     >
                       {t(UI_STRINGS.lab.runAndVerify, lang)}
@@ -997,7 +1052,23 @@ export const FalajPblModuleView: React.FC<FalajPblModuleViewProps> = ({
                     </p>
                   )}
 
-                  <div className="flex justify-end">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      {draftSavedAtTime ? (
+                        <span role="status" className="inline-flex items-center gap-1.5">
+                          <span>{lang === 'ar' ? 'تم حفظ المسودة الساعة' : 'Draft saved at'}</span>
+                          <span dir="ltr" className="font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-400">
+                            {draftSavedAtTime}
+                          </span>
+                        </span>
+                      ) : (
+                        <span>
+                          {lang === 'ar'
+                            ? 'تُحفظ المسودة تلقائياً أثناء الكتابة'
+                            : 'Draft autosaves as you type'}
+                        </span>
+                      )}
+                    </div>
                     <button
                       type="submit"
                       disabled={savingNotebook}

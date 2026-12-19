@@ -1,23 +1,37 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  BookOpen,
   CheckCircle2,
   Cpu,
   Radio,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Wifi,
 } from 'lucide-react';
+import {
+  ESP32_HOTSPOTS,
+  ESP32_INVESTIGATE_SKETCH,
+  ESP32_MODIFY_SOLUTION_CODE,
+  ESP32_MODIFY_STARTER_CODE,
+  ESP32_PREDICT_QUESTIONS,
+  ESP32_RUBRIC,
+  validateEsp32ModifyCode,
+} from '../data/track23PrimmData';
 import {
   simulateEsp32MqttNode,
   TRACK3_ESP32_MQTT_SKETCH,
   validateEsp32SecretsCode,
 } from '../lib/esp32MqttSim';
 import { t } from '../lib/i18n';
-import type { BilingualText, EncyclopediaRuleTag, Language, MentorContext } from '../types';
+import type {
+  BilingualText,
+  EncyclopediaRuleTag,
+  Language,
+  MentorContext,
+  ModulePrimmRecord,
+} from '../types';
 import { BidiText } from './BidiText';
 import { HardwareBridgePanel } from './HardwareBridgePanel';
+import { TrackPrimmShell } from './TrackPrimmShell';
 import { WiringChallengePanel } from './WiringChallengePanel';
 
 interface Esp32MqttWorkbenchProps {
@@ -32,6 +46,21 @@ interface Esp32MqttWorkbenchProps {
     summary: BilingualText,
   ) => void;
   onVerifyHardwareSilicon?: (moduleId: string) => void;
+  primmRecord?: ModulePrimmRecord;
+  mentorTier3Unlocked?: boolean;
+  onTrackPrimmStage?: (
+    stage: 'predict' | 'modify' | 'make',
+    opts?: { score?: number; usedSolutionShortcut?: boolean },
+  ) => Promise<void>;
+  onSaveNotebook?: (payload: {
+    lessonId: string;
+    title: string;
+    hypothesis: string;
+    observations: string;
+    reflection: string;
+    rubricScores: Record<string, 1 | 2 | 3 | 4>;
+  }) => Promise<boolean>;
+  onGoToPortfolio?: () => void;
 }
 
 const PIN_OPTIONS = [
@@ -50,6 +79,11 @@ export const Esp32MqttWorkbench: React.FC<Esp32MqttWorkbenchProps> = ({
   onOpenMentor,
   onSafetyAlert,
   onVerifyHardwareSilicon,
+  primmRecord,
+  mentorTier3Unlocked = false,
+  onTrackPrimmStage,
+  onSaveNotebook,
+  onGoToPortfolio,
 }) => {
   const [analogGpio, setAnalogGpio] = useState(34);
   const [wifiEnabled, setWifiEnabled] = useState(true);
@@ -106,70 +140,8 @@ export const Esp32MqttWorkbench: React.FC<Esp32MqttWorkbenchProps> = ({
     }
   };
 
-  return (
+  const runWorkbench = (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-bold text-teal-700 dark:text-teal-400">
-              {lang === 'ar' ? 'المسار 3 · محاكي ESP32 وإنترنت الأشياء' : 'Track 3 · ESP32 3.3V IoT Simulator'}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span dir="ltr" className="font-mono">
-              ESP32-WROOM-32E · ADC1 GPIO34 · 1kΩ/2kΩ Divider · MQTT JSON · secrets.h
-            </span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-            {lang === 'ar'
-              ? 'عقدة قياس ESP32 بجهد 3.3V ومقسم جهد وبث MQTT'
-              : 'ESP32 3.3V Level-Shifted IoT Telemetry Node'}
-          </h1>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() =>
-              onOpenMentor({
-                id: 'track3-esp32-mqtt',
-                title: {
-                  en: 'ESP32 3.3V Level-Shifted IoT Telemetry Node',
-                  ar: 'عقدة قياس ESP32 بجهد 3.3V وبث MQTT',
-                },
-                platform: 'ESP32-WROOM-32E',
-                voltage: '3.3V Strict (Non-5V Tolerant)',
-                wiringSummary:
-                  'Analog Sensor -> GPIO34 (ADC1); 5V TX/ECHO -> 1kΩ + 2kΩ Divider (3.33V) -> GPIO16 RX2; Common GND.',
-                defaultCode: codeDraft,
-                quickSymptoms: [
-                  {
-                    en: 'analogRead(4) returns 0 or fails after WiFi.begin() connects',
-                    ar: 'تفشل قراءة analogRead(4) بمجرد اتصال WiFi.begin()',
-                  },
-                  {
-                    en: 'How to size R1 and R2 resistors to shift 5V sensor output to 3.3V',
-                    ar: 'كيف أختار قيم المقاومتين R1 و R2 لخفض 5V إلى 3.3V بأمان؟',
-                  },
-                ],
-              })
-            }
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:text-slate-950 text-white text-xs sm:text-sm font-semibold"
-          >
-            <Sparkles className="w-4 h-4" aria-hidden="true" />
-            <span>{lang === 'ar' ? 'اسأل م. أسامة' : 'Ask Eng. Osama'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenReference}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-medium"
-          >
-            <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-            <span>{lang === 'ar' ? 'الموسوعة السريعة' : 'Quick Reference'}</span>
-          </button>
-        </div>
-      </div>
-
       {/* Optional Pre-Run Wiring Check */}
       <WiringChallengePanel
         lang={lang}
@@ -532,18 +504,110 @@ export const Esp32MqttWorkbench: React.FC<Esp32MqttWorkbenchProps> = ({
           </div>
         </div>
       </section>
-
-      {/* Hardware Bridge Panel for Track 3 */}
-      <HardwareBridgePanel
-        lang={lang}
-        projectId="track3-esp32-mqtt-node"
-        titleEn="Track 3 ESP32 3.3V Level-Shifted MQTT Node"
-        platform="ESP32-WROOM-32E"
-        voltage="3.3V Strict"
-        code={codeDraft}
-        labModuleId="esp32_mqtt"
-        onVerifyRealSilicon={onVerifyHardwareSilicon}
-      />
     </div>
+  );
+
+  return (
+    <TrackPrimmShell
+      lang={lang}
+      lessonId="L3-01"
+      trackCode={{
+        en: 'Track 3 · ESP32 3.3V IoT PRIMM Lab',
+        ar: 'المسار 3 · مختبر PRIMM لـ ESP32 وإنترنت الأشياء',
+      }}
+      hardwareLine="ESP32-WROOM-32E · ADC1 GPIO34 · 1kΩ/2kΩ Divider · MQTT JSON · secrets.h"
+      title={{
+        en: 'ESP32 3.3V Level-Shifted IoT Telemetry Node',
+        ar: 'عقدة قياس ESP32 بجهد 3.3V ومقسم جهد وبث MQTT',
+      }}
+      badgeName={{
+        en: '3.3V ESP32 & MQTT Architect',
+        ar: 'مهندس ESP32 بجهد 3.3V و MQTT',
+      }}
+      sketchFilename="esp32_3v3_mqtt_node.ino"
+      modifyFilename="esp32_secure_telemetry.ino"
+      predictQuestions={ESP32_PREDICT_QUESTIONS}
+      investigateSketch={ESP32_INVESTIGATE_SKETCH}
+      hotspots={ESP32_HOTSPOTS}
+      modifyTitle={{
+        en: 'C++ Challenge: OWASP secrets.h, ADC1 & Non-Blocking JSON',
+        ar: 'تحدي C++: أمان secrets.h ومنفذ ADC1 وبث JSON بدون delay()',
+      }}
+      modifyBody={{
+        en: 'Replace hardcoded Wi-Fi passwords with #include "secrets.h", move SENSOR_PIN from ADC2 (GPIO4) to ADC1 (GPIO32–39), replace delay(2000) with millis(), and print JSON with "adc_raw".',
+        ar: 'استبدل كلمات المرور الصريحة بـ #include "secrets.h"، وانقل SENSOR_PIN من ADC2 (GPIO4) إلى ADC1 (GPIO32–39)، واستبدل delay(2000) بـ millis()، واطبع JSON يحتوي على "adc_raw".',
+      }}
+      modifyStarterCode={ESP32_MODIFY_STARTER_CODE}
+      modifySolutionCode={ESP32_MODIFY_SOLUTION_CODE}
+      validateModify={validateEsp32ModifyCode}
+      rubric={ESP32_RUBRIC}
+      notebookPlaceholders={{
+        title: {
+          en: 'e.g., ESP32 ADC1 GPIO34 & 1kΩ/2kΩ Level-Shifter Telemetry Audit',
+          ar: 'مثال: التحقق من منفذ ADC1 GPIO34 ومقسم الجهد 1kΩ/2kΩ على ESP32',
+        },
+        hypothesis: {
+          en: 'Predict why ADC2 fails under active Wi-Fi and what voltage 1kΩ/2kΩ delivers from a 5V sensor...',
+          ar: 'توقّع سبب تعارض ADC2 مع Wi-Fi وما قيمة الجهد الناتج عن مقسم 1kΩ/2kΩ من مجس 5V...',
+        },
+        observations: {
+          en: 'Record 12-bit ADC raw counts, V_RX divider output, and MQTT JSON payload across ADC1 vs ADC2...',
+          ar: 'سجّل قراءات 12-bit ADC وجهد V_RX وحزمة JSON عبر MQTT عند مقارنة ADC1 و ADC2...',
+        },
+        reflection: {
+          en: 'How will you secure this node with MQTTS (port 8883) and connect it to MIT App Inventor?',
+          ar: 'كيف ستؤمّن هذه العقدة بتشفير MQTTS (منفذ 8883) وتربطها مع تطبيق MIT App Inventor؟',
+        },
+      }}
+      calibrationSummary={[
+        { label: 'Analog Pin', value: `GPIO${sim.analogGpio} (${sim.adcBank ?? 'NONE'})` },
+        { label: '12-Bit ADC', value: sim.adcRaw12Bit !== null ? `${sim.adcRaw12Bit} / 4095` : 'BLOCKED' },
+        { label: 'RX Divider', value: `${sim.rxPinVoltageV.toFixed(2)}V (${sim.dividerVerdict})` },
+        { label: 'MQTT Broker', value: sim.mqttConnected ? 'PUBLISHED' : 'OFFLINE' },
+      ]}
+      primmRecord={primmRecord}
+      mentorTier3Unlocked={mentorTier3Unlocked}
+      onTrackPrimmStage={onTrackPrimmStage}
+      onSaveNotebook={onSaveNotebook}
+      onGoToPortfolio={onGoToPortfolio}
+      onOpenReference={onOpenReference}
+      onOpenMentor={(currentCode) =>
+        onOpenMentor({
+          id: 'track3-esp32-mqtt',
+          title: {
+            en: 'ESP32 3.3V Level-Shifted IoT Telemetry Node',
+            ar: 'عقدة قياس ESP32 بجهد 3.3V وبث MQTT',
+          },
+          platform: 'ESP32-WROOM-32E',
+          voltage: '3.3V Strict (Non-5V Tolerant)',
+          wiringSummary:
+            'Analog Sensor -> GPIO34 (ADC1); 5V TX/ECHO -> 1kΩ + 2kΩ Divider (3.33V) -> GPIO16 RX2; Common GND.',
+          defaultCode: currentCode || codeDraft,
+          quickSymptoms: [
+            {
+              en: 'analogRead(4) returns 0 or fails after WiFi.begin() connects',
+              ar: 'تفشل قراءة analogRead(4) بمجرد اتصال WiFi.begin()',
+            },
+            {
+              en: 'How to size R1 and R2 resistors to shift 5V sensor output to 3.3V',
+              ar: 'كيف أختار قيم المقاومتين R1 و R2 لخفض 5V إلى 3.3V بأمان؟',
+            },
+          ],
+        })
+      }
+      runWorkbench={runWorkbench}
+      footerTools={
+        <HardwareBridgePanel
+          lang={lang}
+          projectId="track3-esp32-mqtt-node"
+          titleEn="Track 3 ESP32 3.3V Level-Shifted MQTT Node"
+          platform="ESP32-WROOM-32E"
+          voltage="3.3V Strict"
+          code={codeDraft}
+          labModuleId="esp32_mqtt"
+          onVerifyRealSilicon={onVerifyHardwareSilicon}
+        />
+      }
+    />
   );
 };
