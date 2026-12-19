@@ -15,7 +15,7 @@ interface TopHeaderProps {
   onOpenAuth: () => void;
 }
 
-const BASE_NAV_ITEMS: NavSection[] = ['home', 'tracks', 'lab', 'projects', 'cv'];
+const BASE_NAV_ITEMS: NavSection[] = ['studio', 'home', 'tracks', 'lab', 'projects', 'cv'];
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
   lang,
@@ -59,7 +59,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {/* Zone 2: 5 Clean Single-Line Nav Links */}
         <nav
           aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation'}
-          className="hidden lg:flex items-center gap-5 xl:gap-6"
+          className="hidden lg:flex items-center gap-3 xl:gap-4 2xl:gap-6"
         >
           {navItems.map((item) => {
             const isActive = activeNav === item;

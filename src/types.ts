@@ -2,6 +2,7 @@ export type Language = 'en' | 'ar';
 export type Theme = 'light' | 'dark';
 export type NavSection =
   | 'home'
+  | 'studio'
   | 'tracks'
   | 'lab'
   | 'projects'

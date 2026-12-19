@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AiMentorDrawer } from './components/AiMentorDrawer';
 import { BrandMark } from './components/BrandMark';
 import { ClassroomAuthModal } from './components/ClassroomAuthModal';
+import { CurriculumStudioView } from './components/CurriculumStudioView';
 import { GulfProjectsView } from './components/GulfProjectsView';
 import { HomeMentorView } from './components/HomeMentorView';
 import { InteractiveLabView } from './components/InteractiveLabView';
@@ -51,7 +52,7 @@ import type {
 export default function App() {
   const [lang, setLang] = useState<Language>('en');
   const [theme, setTheme] = useState<Theme>('light');
-  const [activeNav, setActiveNav] = useState<NavSection>('home');
+  const [activeNav, setActiveNav] = useState<NavSection>('studio');
   const [selectedTrack, setSelectedTrack] = useState<TrackNumber>(1);
   const [activeLabModule, setActiveLabModule] = useState<LabModuleId>('lamp');
   const [referenceDrawerOpen, setReferenceDrawerOpen] = useState(false);
@@ -297,6 +298,9 @@ export default function App() {
           </div>
         ) : (
           <>
+            {activeNav === 'studio' && (
+              <CurriculumStudioView lang={lang} onNavigate={setActiveNav} />
+            )}
             {activeNav === 'home' && (
               <HomeMentorView
                 lang={lang}
